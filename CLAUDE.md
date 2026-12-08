@@ -25,13 +25,13 @@ A real-time **azimuth and elevation readout** for Rus's (K2UA) portable 10/24 GH
 - **Antennas:** two **identical multi-band (L1/L2/L5) helical** antennas. Helicals need no ground plane, which suits a short baseline (u-blox moving-base app note §2.1). Standard single-band GNSS antennas will not work with the UM982.
 - **Slew smoothing:** a **BNO085 IMU in UART-RVC mode**, rigidly mounted to the platform board. Its gyro gives smooth motion between GNSS epochs, and the GNSS heading continuously corrects its drift (see docs/design.md). No magnetometer anywhere: the station's steel, PA and transverter make one useless.
 - **Display and brain:** Rus's **M5Stack CoreS3 SE** (ESP32-S3, 2.0" 320×240 touch IPS). **The CoreS3 SE has no internal IMU** (unlike the CoreS3), so all sensing lives on the platform board and the display can be mounted wherever it's easiest to read: on the dish support facing the operator, or on a foot near the IC-705.
-- **Elevation:** Rus has spare elevation/tilt sensors from his remtlm project (**model TBD; ask Rus**). The BNO085 pitch and the UM982 baseline pitch are secondary/cross-check sources.
+- **Elevation:** an **Analog Devices ADXL355** accelerometer on I2C, the same sensor Rus uses for dish elevation in remtlm (remkey repo, tower firmware 0.7.0+). It is chosen for its low, repeatable zero drift with temperature (≤ 0.15 mg/°C, about 0.009°/°C). Reuse remtlm's approach: elevation from the raw axes (roll-independent), multi-point inclinometer calibration and a one-time temperature fit. The BNO085 pitch and the UM982 baseline pitch are secondary/cross-check sources.
 - **Calibration:** azimuth and elevation offsets are set by **peaking on sun noise** at 10 GHz. The firmware computes the sun's az/el from the UM982's own position and time, and a "SUN CAL" action stores the offsets.
 - **Firmware:** Arduino framework on the ESP32-S3 (M5Unified / M5GFX for the display). PlatformIO or Arduino IDE; Rus uses both.
 
 ### Open questions (ask Rus before assuming)
 
-1. Elevation sensor model and interface (I2C? analog?), and how far it is from the display.
+1. Elevation sensor: it's an ADXL355 on I2C (settled). Mounted within 5–10 cm of the pan axis; full accuracy needed only when still or slewing slowly for peaking. Platform-to-display cable is < 1 m, so I2C runs over it directly. Still open: whether Rus's ADXL355 breakout has pull-ups and a regulator (he's checking).
 2. Wired cable from the platform to the display, or a short-range wireless link? Phase 1 is wired.
 3. EME use: if the platform tilts to high elevations, the antennas tilt with it. See "Antenna mounting" in docs/design.md about putting them on a part that pans but doesn't tilt.
 4. Purchase choices: which UM982 board and which helical antennas.

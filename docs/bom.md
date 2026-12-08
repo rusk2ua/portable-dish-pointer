@@ -7,9 +7,9 @@
 | 2 | Short SMA coax runs of equal length | to buy | |
 | 2 | Short masts / standoffs | to make | Antenna phase centers above the dish rim |
 | 1 | BNO085 breakout with the PS0/PS1 straps reachable (e.g., Adafruit 4754 or SparkFun) | to buy | Strap for UART-RVC |
-| 1 | Elevation/tilt sensor | **on hand** (remtlm spare) | Model TBD |
+| 1 | ADXL355 accelerometer breakout, wired for I2C, on a small stiff plate | **on hand** (remtlm spare) | Pull-ups/regulator being checked. Mount within 5–10 cm of the pan axis |
 | 1 | M5Stack CoreS3 SE | **on hand** | No internal IMU |
 | 1 | 13 V → 5 V buck converter, ≥ 2 A, low noise | to buy / on hand? | |
-| 1 | Multi-conductor cable, platform → display | to buy | 2 UARTs + I2C (or sensor link) + 5 V + GND |
+| 1 | Multi-conductor cable, platform → display, < 1 m | to buy | 2 UARTs + I2C (or sensor link) + 5 V + GND |
 | 1 | Weatherproof enclosure for the sensor head on the board | to buy | |
 | 1 | Clear-front rain cover for the CoreS3 SE | to buy/make | |

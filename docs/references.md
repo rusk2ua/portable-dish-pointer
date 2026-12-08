@@ -18,11 +18,11 @@ The PDFs live in `datasheets/` on your local machine and are **not committed** (
 - **ArduSimple STEP model** (for mounting design): https://www.ardusimple.com/wp-content/uploads/2024/11/AS-RTK3B-UM982-L125-NH-00-R00.step
 - **CEVA SH-2 reference manual:** only if we move off UART-RVC to the full SH-2 protocol.
 - **M5Stack CoreS3 SE docs and pinmap:** https://docs.m5stack.com/en/core/CoreS3-SE
-- **Elevation sensor datasheet:** the remtlm sensor, model TBD.
+- **ADXL355 datasheet (Analog Devices):** https://www.analog.com/en/products/adxl355.html. Same sensor as remtlm; see remkey's README, "Dish elevation and box environment", for its calibration and mounting notes.
 - **Sun position algorithm:** NOAA Solar Calculator equations or NREL SPA (Reda & Andreas).
 
 ## Related repos
 
 - [portable-10ghz-eme](https://github.com/rusk2ua/portable-10ghz-eme): 76 cm portable 10 GHz EME dish
 - [rp2350-project-ideas](https://github.com/rusk2ua/rp2350-project-ideas): where this project idea started
-- [remkey](https://github.com/rusk2ua/remkey): remtlm, the source of the spare elevation sensors
+- [remkey](https://github.com/rusk2ua/remkey): remtlm, which uses the same ADXL355 for dish elevation (firmware driver in `firmware/remtlm/remtlm.ino`, elevation math and `remkey.elevfit` on the host side)

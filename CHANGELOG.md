@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Elevation sensor identified: the ADXL355 (I2C) used in remtlm. Design notes cover its address/ID, the roll-independent elevation math and calibration to port from remtlm, mounting near the pan axis to keep slew acceleration out of the reading, and holding elevation during fast slews.
+
 ## 2026.12.08
 
 - Project created: requirements, decisions and phase plan in CLAUDE.md.
