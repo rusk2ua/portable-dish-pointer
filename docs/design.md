@@ -1,0 +1,80 @@
+# Design notes
+
+Status: **concept / pre-purchase.** Nothing here has been built or tested yet.
+
+## Block diagram
+
+```
+ PLATFORM BOARD (~0.9 m)                                   DISPLAY (anywhere)
+ ┌────────────────────────────────────────────┐            ┌──────────────────────┐
+ │ [Helical ANT1]                [Helical ANT2]│            │ M5Stack CoreS3 SE    │
+ │   (rear, master)               (front, slave)│            │  ESP32-S3            │
+ │        \                         /           │            │  2.0" 320x240 IPS    │
+ │         ── UM982 heading board ──  UART ─────┼── cable ──▶│  UART1 ◀ UM982       │
+ │             BNO085 (UART-RVC)       UART ────┼── cable ──▶│  UART2 ◀ BNO085      │
+ │             Elevation sensor (TBD)  I2C/?  ──┼── cable ──▶│  I2C   ◀ elev sensor │
+ │             5 V buck ◀ 13 V LiFePO4  5 V ────┼── cable ──▶│  5 V in              │
+ └────────────────────────────────────────────┘            └──────────────────────┘
+```
+
+Since the CoreS3 SE has no IMU, the display doesn't need to be rigidly mounted to the platform. Every sensor that has to move with the dish is on the board.
+
+## Heading: UM982 dual-antenna RTK
+
+- **Antenna order:** the baseline runs rear → front along the board centerline, parallel to the dish boresight. Master (ANT1) is at the rear and slave (ANT2) at the front, so the reported heading is the direction the dish points.
+- **Accuracy:** 0.1° RMS per 1 m baseline (Unicore). ArduSimple says 0.14° at 1 m. At ~0.9 m, expect roughly 0.12–0.16° RMS, well within R1.
+- **Rate:** RTK + attitude up to 20 Hz (ArduSimple). ArduSimple also lists "Standalone, SBAS, GNSS + attitude: up to 50 Hz". **Test whether heading-only mode, with no base corrections, runs above 20 Hz.** That's our use case.
+- **Startup:** cold start < 30–35 s, heading initialization < 5 s typical. It stays locked if kept powered (R4).
+- **Health checks to show on screen:** heading solution status (none / float / fixed); satellites used; **measured baseline length vs. configured length** (a mismatch of more than ~1 cm means don't trust the heading); age of the last heading.
+- **Output messages:** use the UM982 heading log (e.g. Unicore `UNIHEADING`, or NMEA heading/pitch/roll messages). **Confirm exact log names and the 20 Hz configuration in the Unicore commands reference before coding.** That manual isn't in `datasheets/` yet.
+
+## Slew smoothing: BNO085 gyro + GNSS correction
+
+20 Hz at 30°/s means 1.5° between GNSS epochs, plus some output latency. The display has to be driven by the gyro.
+
+- **BNO085 in UART-RVC mode:** 115200 8N1. A 19-byte packet at 100 Hz, header `0xAAAA`, then index, yaw/pitch/roll in 0.01° units, then x/y/z acceleration in mg. Select the mode by strapping **PS1 = GND, PS0 = VDDIO**. UART modes need the external crystal/clock; the internal clock isn't accurate enough. RVC output is TX-only, so one wire to an ESP32 RX pin is enough.
+- **Filter (complementary, with latency compensation):**
+  1. Keep a ring buffer of the last ~1 s of gyro yaw with timestamps.
+  2. When a GNSS heading arrives with a fixed solution, look up gyro yaw **at that GNSS epoch's time** (not "now"). Then `err = wrap(gnss_heading − gyro_yaw_at_epoch)`.
+  3. `offset += k * err`, with k about 0.05–0.2 per epoch. Use a larger k when stationary and a smaller one during fast slew.
+  4. Display `az = wrap(gyro_yaw_now + offset + az_cal)`.
+  5. If GNSS drops out (tree, body blocking an antenna), keep showing gyro-propagated azimuth with a "HOLD" flag. Gyro drift is small over tens of seconds.
+- **All of this is pure math in a host-testable module,** with pytest or PlatformIO native tests for angle wrap, epoch alignment, and convergence after a step.
+
+## Elevation
+
+- **Primary:** Rus's remtlm tilt sensor (model TBD), mounted flat on the board.
+- **Cross-checks:** BNO085 pitch (from the RVC packet), and UM982 baseline pitch (ArduSimple: ~0.23° at 1 m).
+- **Display:** `el = board_pitch + el_offset`. `el_offset` is the offset dish's fixed boresight angle relative to the board, stored in NVS.
+
+## Calibration (sun noise)
+
+1. Point at the sun and peak 10 GHz sun noise by ear/meter on the IC-705.
+2. Press **SUN CAL**. Firmware computes the sun's true az/el from the UM982 position plus GNSS time (NOAA/SPA-class algorithm, < 0.05° error), then stores `az_cal = sun_az − measured_az` and `el_offset = sun_el − board_pitch`.
+3. Offsets persist across power cycles. A **manual entry** screen covers the case of no sun: a known beacon or landmark bearing.
+4. The 10 and 24 GHz bands share the dish and feed with no squint, so one calibration covers both.
+
+## Antenna mounting
+
+- Two **identical helical** antennas, same orientation, same height. Put them on short masts so their phase centers sit **above the dish rim and feed**, which reduces multipath and shadowing (u-blox app note §2.1.2).
+- **Terrestrial use (low elevation):** antennas at the two ends of the board are fine.
+- **High-elevation use (EME):** when the board tilts steeply, the antennas tilt too and the slave antenna sees less sky. The better option is a crossbar on the part of the mount that **pans but doesn't tilt**. That keeps the baseline level, makes heading equal to azimuth, and leaves elevation entirely to the tilt sensor. The baseline is then set by the crossbar length.
+- Cable runs from each antenna should be equal and short. The UM982 wants 18–36 dB total antenna gain (30 dB typical), which most active helicals provide.
+
+## Display (CoreS3 SE)
+
+- **Main screen:** azimuth as very large digits (`AZ 123.4`), elevation below it (`EL 2.6`), and a status line: `FIX 12sv BL 0.912m ✓` / `HOLD 4s` / `NO HDG`.
+- **Night mode:** red-on-black at low backlight, toggled by touch.
+- **Touch actions:** SUN CAL, manual offset entry, NIGHT, and a status/details page.
+- **Rain:** the CoreS3 SE isn't weatherproof, so plan a clear-front enclosure.
+
+## Power
+
+- 13 V LiFePO4 → 5 V buck (≥ 2 A) → UM982 board (5 V input on the ArduSimple board), CoreS3 SE, BNO085 breakout (3.3 V regulator on the breakout), elevation sensor.
+- UM982 module: 3.0–3.6 V, ≤ 50 mV ripple, ~180 mA typical / 300 mA max, ~600 mW. Antenna bias on a separate rail from module VCC (UM982 manual §3.2).
+- Don't power the GNSS board from the CoreS3 SE Grove port. Its output is limited (680 mA on USB, 940 mA on battery), and noise is better kept on a separate supply.
+
+## CoreS3 SE interface notes (verify against the M5Stack pinmap)
+
+- The ESP32-S3 has three hardware UARTs with flexible pin mapping. Use UART1 for the UM982 (TX+RX, since commands go to it) and UART2 for the BNO085 (RX only).
+- Port A (Grove) is the external I2C port. Candidate UART pins come from the M5-Bus header. **Confirm free GPIOs on the CoreS3 SE pinmap before wiring.** The internal I2C bus carries the AXP2101, touch, RTC and IO expander.

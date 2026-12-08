@@ -1,0 +1,28 @@
+# References
+
+The PDFs live in `datasheets/` on your local machine and are **not committed** (vendor copyright). Download them from the links below.
+
+| Document | Local file (datasheets/) | Source |
+|---|---|---|
+| UM982 User Manual R1.7 | `UM982_User_Manual_EN_R1.7.pdf` | https://en.unicore.com/uploads/file/UM982_User%20Manual_EN_R1.7.pdf |
+| UM982 Product Brief | `UM982_Product_Brief_En_mail.pdf` | https://en.unicore.com/uploads/file/UM982_Product_Brief_En_mail.pdf |
+| simpleRTK3B Compass datasheet | `Datasheet_AS_RTK3B_UM982_L125_NH_00_simpleRTK3B_Compass.pdf` | https://www.mouser.lt/datasheet/3/3720/1/Datasheet_AS_RTK3B_UM982_L125_NH_00_simpleRTK3B_Compass.pdf |
+| BNO080/BNO085 datasheet v1.17 | `BNO080_085-Datasheet.pdf` | CEVA (ceva-ip.com), or the Adafruit/SparkFun BNO085 product pages |
+| u-blox ZED-F9P Moving Base app note | `ZED-F9P-MovingBase_AppNote_UBX-19009093.pdf` | https://content.u-blox.com/sites/default/files/documents/ZED-F9P-MovingBase_AppNote_UBX-19009093.pdf |
+
+## Still needed
+
+- **Unicore commands and logs reference for N4 / NebulasIV products.** Needed for heading log names, output rates and the baseline setting. Get it from the Unicore download center.
+- **ArduSimple simpleRTK3B Compass user guide:** https://www.ardusimple.com/user-guide-simplertk3b-compass/
+- **ArduSimple "How to configure Unicore UM980/UM981/UM982":** https://www.ardusimple.com/how-to-configure-unicore-um980-um981-um982/
+- **ArduSimple STEP model** (for mounting design): https://www.ardusimple.com/wp-content/uploads/2024/11/AS-RTK3B-UM982-L125-NH-00-R00.step
+- **CEVA SH-2 reference manual:** only if we move off UART-RVC to the full SH-2 protocol.
+- **M5Stack CoreS3 SE docs and pinmap:** https://docs.m5stack.com/en/core/CoreS3-SE
+- **Elevation sensor datasheet:** the remtlm sensor, model TBD.
+- **Sun position algorithm:** NOAA Solar Calculator equations or NREL SPA (Reda & Andreas).
+
+## Related repos
+
+- [portable-10ghz-eme](https://github.com/rusk2ua/portable-10ghz-eme): 76 cm portable 10 GHz EME dish
+- [rp2350-project-ideas](https://github.com/rusk2ua/rp2350-project-ideas): where this project idea started
+- [remkey](https://github.com/rusk2ua/remkey): remtlm, the source of the spare elevation sensors
