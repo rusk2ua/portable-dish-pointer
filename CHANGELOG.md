@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.13e
+
+- Sensor-head prototype on an ElectroCookie half-size board: hole-by-hole drawing, net check and build notes in hardware/prototype/ (same style as the remtlm prototype drawings).
+- Decisions: simpleRTK3B Compass plugs in as an Uno shield on the PCB (beside the prototype board for now); Phoenix 1729128 power terminal; SB540 Schottky reverse-polarity protection; MCP1700 3.3 V LDO; IIS2ICLX at 0x6A; Cat6 cable (T568B) to an M5Stack Proto module on the CoreS3 SE's M5-Bus; GY-BNO08X modules (Rus's) instead of the Adafruit breakout.
+
 ## 2026.12.13d
 
 - PCB toolchain decided: KiCad, JLCPCB fabrication, hand assembly by Rus. CLAUDE.md and hardware/README.md updated with the parts and design rules that follow from it.
