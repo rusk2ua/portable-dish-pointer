@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.13d
+
+- PCB toolchain decided: KiCad, JLCPCB fabrication, hand assembly by Rus. CLAUDE.md and hardware/README.md updated with the parts and design rules that follow from it.
+
 ## 2026.12.13c
 
 - Packaged as a standalone project: docs/project-history.md (decision log, rejected alternatives, parts status) and docs/claude-project-setup.md (Claude desktop Project instructions and files).

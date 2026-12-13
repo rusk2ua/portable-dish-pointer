@@ -27,6 +27,7 @@ A real-time **azimuth and elevation readout** for Rus's (K2UA) portable 10/24 GH
 - **Display and brain:** Rus's **M5Stack CoreS3 SE** (ESP32-S3, 2.0" 320×240 touch IPS). **The CoreS3 SE has no internal IMU** (unlike the CoreS3), so all sensing lives on the platform board and the display can be mounted wherever it's easiest to read: on the dish support facing the operator, or on a foot near the IC-705.
 - **Elevation:** an **ST IIS2ICLX** 2-axis inclinometer on the STEVAL-MKI209V1K adapter board (I2C, 3.3 V), **on hand as of 2026-12-13**. Chosen for its very low zero drift with temperature (< 0.075 mg/°C, about 0.004°/°C), ultra-low noise (15 µg/√Hz) and built-in temperature sensor, at ~$33. Mount it flat with X along the boresight: elevation = asin(a_x / g), which roll doesn't affect. An ADXL345 (also on order) is a bench stand-in only. remtlm's ADXL355 approach (multi-point calibration, one-time temperature fit) carries over; its driver doesn't. The BNO085 pitch and the UM982 baseline pitch are cross-checks.
 - **Calibration:** azimuth and elevation offsets are set by **peaking on sun noise** at 10 GHz. The firmware computes the sun's az/el from the UM982's own position and time, and a "SUN CAL" action stores the offsets.
+- **PCB:** **KiCad**, fabricated at **JLCPCB**, **assembled by hand by Rus** (as with remkey/remtlm and his EME rotator controller). So: hand-solderable parts (0805 passives or larger, SOIC/SOT/QFN only where unavoidable), modules on 0.1" headers where possible (BNO085 breakout, STEVAL-MKI209V1K DIL24 adapter in a socket rather than the bare LGA-16 IIS2ICLX), JLCPCB's 2-layer design rules in KiCad's DRC, and fab outputs (Gerbers, drill) only, with no JLCPCB assembly BOM/CPL needed.
 - **Firmware:** Arduino framework on the ESP32-S3 (M5Unified / M5GFX for the display). PlatformIO or Arduino IDE; Rus uses both.
 
 ### Open questions (ask Rus before assuming)
@@ -36,7 +37,6 @@ A real-time **azimuth and elevation readout** for Rus's (K2UA) portable 10/24 GH
 3. EME use: if the platform tilts to high elevations, the antennas tilt with it. See "Antenna mounting" in docs/design.md about putting them on a part that pans but doesn't tilt.
 4. Purchase choices: which UM982 board and which helical antennas.
 5. Enclosure and rain protection for the CoreS3 SE (it isn't weatherproof).
-6. PCB tool and fab: which EDA tool (KiCad?) and board house, and whether assembly is by hand or by the fab.
 
 Why each decision was made, what it beat, and current parts status: [docs/project-history.md](docs/project-history.md). Setting this up as a Claude desktop Project: [docs/claude-project-setup.md](docs/claude-project-setup.md).
 
@@ -66,4 +66,4 @@ Why each decision was made, what it beat, and current parts status: [docs/projec
 3. **Fusion + display:** GNSS heading corrects gyro yaw with latency compensation. Big az/el readout and status line.
 4. **Platform install:** mount the antennas, IMU and elevation sensor; first field test; sun calibration.
 5. **Polish:** night (red) mode, stored offsets, optional moon position for EME, an optional wireless display link.
-6. **Sensor-head PCB:** once the prototype works, replace the hand wiring on the platform board with one carrier PCB holding: the UM982 board (or its connector), the BNO085 (module or chip), the IIS2ICLX (STEVAL adapter socket, or the bare LGA-16 if hand assembly allows), the 13 V → 5 V buck with input/output filtering, and the cable connector to the CoreS3 SE. Include the standard I2C expansion pad group. Mount the IIS2ICLX within 5–10 cm of the pan axis and keep the board stiff. Design files go in `hardware/`.
+6. **Sensor-head PCB:** once the prototype works, replace the hand wiring on the platform board with one carrier PCB holding: the UM982 board (or its connector), the BNO085 (module or chip), the IIS2ICLX (STEVAL DIL24 adapter in a socket, since the bare LGA-16 isn't practical to hand-solder), the 13 V → 5 V buck with input/output filtering, and the cable connector to the CoreS3 SE. Include the standard I2C expansion pad group. Mount the IIS2ICLX within 5–10 cm of the pan axis and keep the board stiff. Design files go in `hardware/`.
