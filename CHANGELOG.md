@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.13c
+
+- Packaged as a standalone project: docs/project-history.md (decision log, rejected alternatives, parts status) and docs/claude-project-setup.md (Claude desktop Project instructions and files).
+- CLAUDE.md: Phase 6 sensor-head PCB, plus open question on PCB tool and fab.
+- BOM: Digi-Key order status, buck module choice.
+
 ## 2026.12.13b
 
 - IIS2ICLX datasheet notes (DS13005 Rev 7): I2C addresses 0x6A/0x6B, WHO_AM_I 0x6B, required DEVICE_CONF init, full-scale codes and sensitivities, output and temperature registers.

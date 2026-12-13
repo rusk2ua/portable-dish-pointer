@@ -36,6 +36,9 @@ A real-time **azimuth and elevation readout** for Rus's (K2UA) portable 10/24 GH
 3. EME use: if the platform tilts to high elevations, the antennas tilt with it. See "Antenna mounting" in docs/design.md about putting them on a part that pans but doesn't tilt.
 4. Purchase choices: which UM982 board and which helical antennas.
 5. Enclosure and rain protection for the CoreS3 SE (it isn't weatherproof).
+6. PCB tool and fab: which EDA tool (KiCad?) and board house, and whether assembly is by hand or by the fab.
+
+Why each decision was made, what it beat, and current parts status: [docs/project-history.md](docs/project-history.md). Setting this up as a Claude desktop Project: [docs/claude-project-setup.md](docs/claude-project-setup.md).
 
 ## Station context that matters here
 
@@ -63,3 +66,4 @@ A real-time **azimuth and elevation readout** for Rus's (K2UA) portable 10/24 GH
 3. **Fusion + display:** GNSS heading corrects gyro yaw with latency compensation. Big az/el readout and status line.
 4. **Platform install:** mount the antennas, IMU and elevation sensor; first field test; sun calibration.
 5. **Polish:** night (red) mode, stored offsets, optional moon position for EME, an optional wireless display link.
+6. **Sensor-head PCB:** once the prototype works, replace the hand wiring on the platform board with one carrier PCB holding: the UM982 board (or its connector), the BNO085 (module or chip), the IIS2ICLX (STEVAL adapter socket, or the bare LGA-16 if hand assembly allows), the 13 V → 5 V buck with input/output filtering, and the cable connector to the CoreS3 SE. Include the standard I2C expansion pad group. Mount the IIS2ICLX within 5–10 cm of the pan axis and keep the board stiff. Design files go in `hardware/`.
