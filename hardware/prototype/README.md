@@ -39,7 +39,7 @@ python3 hardware/prototype/make_proto.py hardware/prototype
 | 2 | 4.7 kΩ | I2C pull-ups to 3.3 V |
 | 1 | 2.2 kΩ + LED | 5 V power LED |
 | 1 | 24-pin 0.6" DIP socket | For the STEVAL-MKIGIB2V1 DIL24 adapter |
-| 1 | 1 × 10 female header | GY-BNO08X socket |
+| 1 | 1 × 10 female header, plus a 1 × 10 right-angle male header for the module | GY-BNO08X socket. The right-angle header lets the module lie flat. Standing upright would turn the BNO085's yaw axis horizontal. |
 | 1 | 1 × 6 male header + JST-GH 6-pin to 0.1" pigtail | simpleRTK3B Pixhawk port |
 | 1 | RJ45 jack or breakout, Cat6 cable < 1 m | To the CoreS3 SE |
 

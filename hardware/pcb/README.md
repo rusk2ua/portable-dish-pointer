@@ -58,7 +58,7 @@ Upload `fab/sensor-head-revA-gerbers.zip` as it is. The defaults are right: 2 la
 - **Power in, top left:** J1 (wire entry toward the left edge, + on top), D1, C1, then the Mini560 area on foam tape below them. The four flying-lead pads are labeled IN+, IN−, OUT+, OUT−. FB1, C2 and the power LED are under it.
 - **J1 and J3 (RJ45) are both on the left edge,** so both cables enter from one side. The RJ45 opening faces left.
 - **U4** (DIL24 socket for the STEVAL adapter) is along the bottom middle, with JP1 just above its pin-22 corner and C7 at its pin-1 end.
-- **U3** (GY-BNO08X socket) is at the bottom right. The module lies flat over the area marked on the silkscreen, chip up, as on the prototype. Nothing is placed under it.
+- **U3** (GY-BNO08X socket) is at the bottom right. The module lies flat over the area marked on the silkscreen, chip up, as on the prototype. Nothing is placed under it. **Solder a 1 × 10 right-angle male header to the module** (not the straight one it ships with), so it lies flat in the vertical socket. Standing upright would put the BNO085's yaw axis horizontal, and the RVC yaw output would be useless.
 - **J4** (I2C expansion: SDA, SCL, 3V3, GND from the square pad) and the DNP pull-up footprints R4/R5 are at the bottom left.
 - **Test loops** TP1–TP12 run along the top edge, each labeled with its net.
 - **Mounting:** four 3.2 mm unplated corner holes, plus the shield footprint's own four. Each of the eight has a 7.6 mm copper keep-out on both sides, so standoffs and screws touch no copper.
@@ -96,7 +96,7 @@ Checked:
 Not yet checked:
 - Nothing has been ordered or built.
 - **The paper fit check.** Print the Letter PDF and check the Uno header pattern against the simpleRTK3B, the DIP-24 against the STEVAL adapter, the RJ45 jack you buy against the Amphenol 54602 footprint, and J1.
-- **Which end of the simpleRTK3B its SMA connectors are on.** The board assumes they're at the Uno's USB/jack end, which then faces the right-hand edge. If they're elsewhere, the shield still fits, but the coax leaves differently.
+- **Which end of the simpleRTK3B its SMA connectors are on.** The board puts them at the Uno's USB/jack end, facing the right-hand edge. ArduSimple's datasheet pinout photo agrees: the power header runs GND, GND, 5V_IN … IOREF toward the SMA end, and IOREF is the USB end of an Uno power header. Confirm it on the real board.
 - **That nothing on the simpleRTK3B's underside hits the low parts** under it. Its own components and the female header height set the gap (about 8.5 mm with standard Uno headers).
 - **J1's wire entry direction** is taken from KiCad's footprint and 3D model (entry toward the left edge). Confirm it on the print.
 - The routing is from a simple script router, not Freerouting. It meets the design rules, but a person laying it out by hand would make some paths shorter. The longest are the +5V and +3V3 runs to the test loops and J3. None of it carries more than a few hundred mA.
