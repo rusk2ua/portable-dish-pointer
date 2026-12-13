@@ -26,12 +26,14 @@ Details: [docs/design.md](docs/design.md) · Datasheet notes: [docs/datasheet-no
 | `docs/` | Design, datasheet notes, BOM, references |
 | `firmware/` | ESP32-S3 (CoreS3 SE) firmware, coming in Phase 2–3 |
 | `tools/` | Python bench and test tools, coming in Phase 1 |
-| `hardware/` | Wiring and mounting drawings |
+| `hardware/` | Sensor-head PCB (KiCad 10), prototype drawings |
 | `datasheets/` | Local vendor PDFs, **git-ignored** (see docs/references.md) |
 
 ## What has and hasn't been tested
 
 Nothing has been built or tested. All performance numbers are vendor specs, not measurements.
+
+The Rev A sensor-head PCB design passes KiCad's ERC and DRC (including schematic parity), but it hasn't been ordered, fit-checked on paper or built. See [hardware/pcb/README.md](hardware/pcb/README.md).
 
 ## License
 

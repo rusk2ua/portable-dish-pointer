@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.13f
+
+- Sensor-head PCB Rev A in KiCad 10 (hardware/pcb/): schematic and board generated from one parts table (gen/design.py), the board built from the schematic's netlist, routed by a scripted maze router, GND pours on both layers. 100 × 90 mm, all through-hole. ERC 0, DRC 0 (all severities), 0 unconnected, 0 schematic-parity issues.
+- Outputs: JLCPCB Gerber/drill zip, schematic PDF, full-size Letter print with 100 mm scale bar, top/bottom renders, BOM. I2C expansion pads J4 with DNP pull-ups R4/R5.
+
 ## 2026.12.13e
 
 - Sensor-head prototype on an ElectroCookie half-size board: hole-by-hole drawing, net check and build notes in hardware/prototype/ (same style as the remtlm prototype drawings).
