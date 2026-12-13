@@ -53,12 +53,12 @@ Local file: `datasheets/DS_iis2iclx.pdf`. Elevation sensor, on the STEVAL-MKI209
 | Axes / full scale | 2-axis (X, Y); ±0.5, ±1, ±2, ±3 g | Table 2 |
 | Sensitivity | 0.015 / 0.031 / 0.061 / 0.122 mg/LSB at ±0.5 / ±1 / ±2 / ±3 g (±2 %) | Table 2 |
 | Noise / temp drift | 15 µg/√Hz; < 0.075 mg/°C zero drift | Features |
-| Supply | 1.71–3.6 V; 0.42 mA at full performance; 3 µA in power-down | Features, Table 3 |
+| Supply | 1.71–3.6 V; 0.42 mA at full performance; 3 µA in power-down | Features, p. 10 |
 | I2C address | `0x6A` (SA0 to GND) or `0x6B` (SA0 to VDD). SA0 has **no internal pull-up by default**, so strap it | §5.2.1, Table 10 |
 | I2C bus | Standard and fast mode (400 kHz). **SDA and SCL need external pull-ups to Vdd_IO** | §5.2 |
-| Mode select | CS high = I2C enabled (CS has an internal pull-up by default, disabled once DEVICE_CONF = 1, so tie CS to VDDIO) | Table 15 |
-| Required init | Write **DEVICE_CONF = 1** in CTRL9_XL (`0x18`, bit 1; default `0xE0` → write `0xE2`). Leave I2C_disable = 0 in CTRL4_C (`0x13`) | §7 init procedure |
-| INT1 / INT2 | INT1: leave unconnected or pulled down at power-on, never pulled up. INT2: no external pull-up | §7 |
+| Mode select | CS high = I2C enabled (CS has an internal pull-up by default, disabled once DEVICE_CONF = 1, so tie CS to VDDIO) | Pin table, p. 30 |
+| Required init | Write **DEVICE_CONF = 1** in CTRL9_XL (`0x18`, bit 1; default `0xE0` → write `0xE2`). Leave I2C_disable = 0 in CTRL4_C (`0x13`) | Init procedure, p. 30 |
+| INT1 / INT2 | INT1: leave unconnected or pulled down at power-on, never pulled up. INT2: no external pull-up | Init procedure, p. 30 |
 | WHO_AM_I | Register `0x0F`, fixed at **`0x6B`** | §11.11 |
 | CTRL1_XL (`0x10`) | ODR in bits 7:4 (`0001` 12.5 Hz … `0111` 833 Hz; `0000` power-down). FS in bits 3:2: `00` ±0.5 g, `01` ±3 g, **`10` ±1 g**, `11` ±2 g. Bit 1 LPF2_XL_EN. Bit 0 must be 0 | §11.12 |
 | CTRL3_C (`0x12`) | BDU bit 6 (set it so LSB/MSB pairs match), IF_INC bit 2 (auto-increment, default 1), SW_RESET bit 0, BOOT bit 7 | §11.13 |
