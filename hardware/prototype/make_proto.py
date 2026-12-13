@@ -13,6 +13,7 @@ Regenerate:  python3 hardware/prototype/make_proto.py hardware/prototype
 The script also runs a net check (every strip carries one net, no hole used twice) and
 stops with an error if the drawing contradicts itself.
 """
+import os
 import sys
 from xml.sax.saxutils import escape
 
@@ -130,7 +131,9 @@ class Drawing:
         ty = y + lane * U
         used = self._used[side]
         ly = ty
-        while any(abs(ly - u) < 20 for u in used):
+        for _ in range(400):              # bounded: give up nudging after 2000 px
+            if not any(abs(ly - u) < 20 for u in used):
+                break
             ly += 5
         used.append(ly)
         pts = [(x, y)]
@@ -403,7 +406,6 @@ def sensor_board():
 
 
 def main(out):
-    import os
     d, n = sensor_board()
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "proto-sensor-board.svg"), "w") as f:
