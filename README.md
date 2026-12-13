@@ -2,7 +2,7 @@
 
 Real-time true-north **azimuth** and **elevation** readout for a hand-pointed portable 10/24 GHz microwave dish. It uses dual-antenna GNSS heading (Unicore UM982), a BNO085 gyro for smooth fast slewing, and an M5Stack CoreS3 SE as the display.
 
-**Version:** 2026.12.13
+**Version:** 2026.12.13b
 **Status:** concept / design. No hardware purchased or tested yet.
 
 ## Goals

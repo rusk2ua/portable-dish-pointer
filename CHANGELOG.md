@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.13b
+
+- IIS2ICLX datasheet notes (DS13005 Rev 7): I2C addresses 0x6A/0x6B, WHO_AM_I 0x6B, required DEVICE_CONF init, full-scale codes and sensitivities, output and temperature registers.
+- Design: ±1 g full scale (±0.5 g stops at 30°), wiring per datasheet (CS high, SA0 strap, external pull-ups, INT1 not pulled up), init sequence, and a small hand-written driver.
+
 ## 2026.12.13
 
 - Elevation sensor is now the ST IIS2ICLX (STEVAL-MKI209V1K, I2C), delivered 2026-12-13. Lower temperature drift than the ADXL355 at a fraction of the cost. Design notes cover orientation and math, full scale, wiring, calibration, and the ADXL345 as a bench stand-in only.

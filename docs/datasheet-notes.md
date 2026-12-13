@@ -44,6 +44,32 @@ Key facts pulled from the vendor PDFs in `datasheets/` (local only, git-ignored)
 | Supply | VDD 2.4–3.6 V, VDDIO 1.7–3.6 V (VDD must come up first) |
 | BOOTN | Pull high via 10 kΩ; bring it to a GPIO if firmware updates (DFU) are wanted |
 
+## ST IIS2ICLX (datasheet DS13005 Rev 7, Aug 2022)
+
+Local file: `datasheets/DS_iis2iclx.pdf`. Elevation sensor, on the STEVAL-MKI209V1K adapter.
+
+| Item | Value | Where |
+|---|---|---|
+| Axes / full scale | 2-axis (X, Y); ±0.5, ±1, ±2, ±3 g | Table 2 |
+| Sensitivity | 0.015 / 0.031 / 0.061 / 0.122 mg/LSB at ±0.5 / ±1 / ±2 / ±3 g (±2 %) | Table 2 |
+| Noise / temp drift | 15 µg/√Hz; < 0.075 mg/°C zero drift | Features |
+| Supply | 1.71–3.6 V; 0.42 mA at full performance; 3 µA in power-down | Features, Table 3 |
+| I2C address | `0x6A` (SA0 to GND) or `0x6B` (SA0 to VDD). SA0 has **no internal pull-up by default**, so strap it | §5.2.1, Table 10 |
+| I2C bus | Standard and fast mode (400 kHz). **SDA and SCL need external pull-ups to Vdd_IO** | §5.2 |
+| Mode select | CS high = I2C enabled (CS has an internal pull-up by default, disabled once DEVICE_CONF = 1, so tie CS to VDDIO) | Table 15 |
+| Required init | Write **DEVICE_CONF = 1** in CTRL9_XL (`0x18`, bit 1; default `0xE0` → write `0xE2`). Leave I2C_disable = 0 in CTRL4_C (`0x13`) | §7 init procedure |
+| INT1 / INT2 | INT1: leave unconnected or pulled down at power-on, never pulled up. INT2: no external pull-up | §7 |
+| WHO_AM_I | Register `0x0F`, fixed at **`0x6B`** | §11.11 |
+| CTRL1_XL (`0x10`) | ODR in bits 7:4 (`0001` 12.5 Hz … `0111` 833 Hz; `0000` power-down). FS in bits 3:2: `00` ±0.5 g, `01` ±3 g, **`10` ±1 g**, `11` ±2 g. Bit 1 LPF2_XL_EN. Bit 0 must be 0 | §11.12 |
+| CTRL3_C (`0x12`) | BDU bit 6 (set it so LSB/MSB pairs match), IF_INC bit 2 (auto-increment, default 1), SW_RESET bit 0, BOOT bit 7 | §11.13 |
+| Outputs | OUTX_L/H_A `0x28/0x29`, OUTY_L/H_A `0x2A/0x2B` (16-bit two's complement). STATUS_REG `0x1E` | Register map |
+| Temperature | OUT_TEMP_L/H `0x20/0x21`: 256 LSB/°C, 0 LSB at 25 °C (typ.), ±15 °C offset (one-point cal improves it), 52 Hz | Table 4 |
+
+Notes for this project:
+- **Full scale:** ±0.5 g has the finest resolution but only covers tilt up to 30° (asin 0.5). Use **±1 g** so the full 0–90° range fits (0.031 mg/LSB ≈ 0.002° per LSB near level).
+- The temperature channel's absolute offset doesn't matter for the drift fit: we only need its *changes*, which are 256 LSB/°C.
+- Check the STEVAL-MKI209V1K schematic for any pull-ups or straps already fitted on the adapter before adding our own.
+
 ## u-blox ZED-F9P moving-base application note (UBX-19009093 R03)
 
 Background reference. We're not using the F9P, but the antenna guidance applies to any dual-antenna heading system.

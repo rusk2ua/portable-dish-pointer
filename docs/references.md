@@ -18,7 +18,7 @@ The PDFs live in `datasheets/` on your local machine and are **not committed** (
 - **ArduSimple STEP model** (for mounting design): https://www.ardusimple.com/wp-content/uploads/2024/11/AS-RTK3B-UM982-L125-NH-00-R00.step
 - **CEVA SH-2 reference manual:** only if we move off UART-RVC to the full SH-2 protocol.
 - **M5Stack CoreS3 SE docs and pinmap:** https://docs.m5stack.com/en/core/CoreS3-SE
-- **IIS2ICLX datasheet and STEVAL-MKI209V1K docs (ST):** https://www.st.com/en/mems-and-sensors/iis2iclx.html. Save the datasheet as `datasheets/IIS2ICLX.pdf`.
+- **IIS2ICLX datasheet and STEVAL-MKI209V1K docs (ST):** https://www.st.com/en/mems-and-sensors/iis2iclx.html. Datasheet DS13005 Rev 7 (Aug 2022) is saved locally as `datasheets/DS_iis2iclx.pdf`; key registers are in datasheet-notes.md. Still needed: the STEVAL-MKI209V1K schematic or user manual.
 - **ADXL345 datasheet (Analog Devices):** only for the bench stand-in.
 - **Sun position algorithm:** NOAA Solar Calculator equations or NREL SPA (Reda & Andreas).
 

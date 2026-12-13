@@ -31,7 +31,7 @@ A real-time **azimuth and elevation readout** for Rus's (K2UA) portable 10/24 GH
 
 ### Open questions (ask Rus before assuming)
 
-1. Elevation sensor: IIS2ICLX on I2C (settled, delivered). Mounted within 5–10 cm of the pan axis; full accuracy needed only when still or slewing slowly for peaking. Platform-to-display cable is < 1 m, so I2C runs over it directly. Still open: the I2C address strap (SA0) and pull-ups on the STEVAL adapter (it has none of its own; check), and which driver to use (ST's platform-independent C driver vs. an Arduino port).
+1. Elevation sensor: IIS2ICLX on I2C (settled, delivered; datasheet notes in docs/datasheet-notes.md). Mounted within 5–10 cm of the pan axis; full accuracy needed only when still or slewing slowly for peaking. Platform-to-display cable is < 1 m, so I2C runs over it directly. Still open: what the STEVAL-MKI209V1K adapter already has fitted (pull-ups, SA0/CS straps), and the address Rus picks (`0x6A` or `0x6B`).
 2. Wired cable from the platform to the display, or a short-range wireless link? Phase 1 is wired.
 3. EME use: if the platform tilts to high elevations, the antennas tilt with it. See "Antenna mounting" in docs/design.md about putting them on a part that pans but doesn't tilt.
 4. Purchase choices: which UM982 board and which helical antennas.
