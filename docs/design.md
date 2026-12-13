@@ -12,7 +12,7 @@ Status: **concept / pre-purchase.** Nothing here has been built or tested yet.
  │        \                         /           │            │  2.0" 320x240 IPS    │
  │         ── UM982 heading board ──  UART ─────┼── cable ──▶│  UART1 ◀ UM982       │
  │             BNO085 (UART-RVC)       UART ────┼── cable ──▶│  UART2 ◀ BNO085      │
- │             ADXL355 (elevation)    I2C ──────┼── cable ──▶│  I2C   ◀ ADXL355     │
+ │             IIS2ICLX (elevation)   I2C ──────┼── cable ──▶│  I2C   ◀ IIS2ICLX    │
  │             5 V buck ◀ 13 V LiFePO4  5 V ────┼── cable ──▶│  5 V in              │
  └────────────────────────────────────────────┘            └──────────────────────┘
 ```
@@ -43,12 +43,16 @@ Since the CoreS3 SE has no IMU, the display doesn't need to be rigidly mounted t
 
 ## Elevation
 
-- **Primary:** an **ADXL355** accelerometer on I2C, the same sensor remtlm uses for dish elevation ([remkey](https://github.com/rusk2ua/remkey), tower firmware 0.7.0+). Address 0x1D (ASEL low) or 0x53 (ASEL high); identify it by registers 0x00–0x02 = `0xAD 0x1D 0xED` and probe both addresses, as remtlm does. It's a 3.3 V part, so unlike the 5 V Nano in remtlm it connects to the ESP32-S3 with no level shifter.
-- **Why this part:** elevation accuracy is set by how far the zero moves with temperature. The ADXL355 is specified at ≤ 0.15 mg/°C (about 0.009°/°C) in a hermetic package, and the drift repeats, so a one-time temperature fit removes most of it. Consumer IMUs such as the LSM6DS3 drift about 0.03°/°C.
-- **Math (port from remtlm's host code into the host-testable module):** elevation from the raw axes, `atan2(a_bore, sqrt(a_other1² + a_other2²))`, which is independent of how the plate is rolled about the boresight. Settings: `elev_axis` (`x`/`y`/`z`, with `-` if reversed), a multi-point inclinometer calibration (one pair sets the zero, two or more also fix the scale), and a temperature coefficient plus reference temperature from the sensor's own temperature channel.
-- **Mounting:** on its own small, stiff plate bolted to the board, not on a large PCB (a large PCB flexes as its temperature changes, and the sensor reads the flex as tilt). **Put it within 5–10 cm of the pan (vertical) axis** (Rus confirms this is easy to meet). Hand-slewing adds centripetal acceleration ω²r along the board: at 30°/s and r = 0.3 m that's about 8 mg, or roughly 0.5° of false elevation if it lands on the boresight axis; at r = 5 cm it drops to about 1.4 mg (≈ 0.08°). Starting and stopping a slew adds tangential acceleration in the same way.
-- **During slew:** average the samples, and when the BNO085 gyro shows the board turning faster than a few °/s, hold the last still reading (flagged on screen) rather than show slew-induced error. Full accuracy is only needed when azimuth is still or moving slowly for fine peaking, so this costs nothing in practice.
-- **Not yet proven:** remtlm's ADXL355 code is tested in simulation only; it hasn't run on real hardware yet either.
+- **Sensor:** **ST IIS2ICLX** 2-axis inclinometer on the **STEVAL-MKI209V1K** DIL24 adapter, on I2C at 3.3 V. Delivered 2026-12-13. The [elevation sensor comparison whiteboard](https://claude.ai/artifact/VN9yxQyBrgWCx5HJVbLaP1) shows why it was picked over the ADXL345, ADXL355 and SCL3300.
+- **Why this part:** elevation accuracy is set mostly by how far the zero moves with temperature. ST specifies the IIS2ICLX at **< 0.075 mg/°C** (about 0.004°/°C), roughly half the ADXL355's ≤ 0.15 mg/°C and a tenth of the ADXL345's 0.4–0.8 mg/°C, with 15 µg/√Hz noise and a built-in temperature sensor for a one-time temperature fit. A 10 °C swing during a session should move elevation by about 0.04°.
+- **Orientation and math:** mount it flat on the board with **X along the boresight**. Then `el_board = asin(a_x / g)`, and roll about the boresight doesn't change it. Y reads roll, which is useful as a level check. Sensitivity falls as cos(elevation): full at the horizon, half at 60°. For near-zenith EME work, mount it on edge in the boresight/vertical plane instead and use `atan2` of the two axes; that version *is* roll-sensitive.
+- **Full scale:** ±1 g gives the best resolution for static tilt. Use ±2 g only if slew transients clip.
+- **Calibration (carry over remtlm's approach):** multi-point inclinometer calibration (one pair sets the zero, two or more also fix the scale) plus a one-time temperature coefficient fit from the sensor's own temperature channel. The sun-noise SUN CAL then sets the dish offset.
+- **Mounting:** on its own small, stiff plate bolted to the board, not on a large PCB (a large PCB flexes as its temperature changes, and the sensor reads the flex as tilt). **Put it within 5–10 cm of the pan (vertical) axis.** Hand-slewing adds centripetal acceleration ω²r along the board: at 30°/s and r = 0.3 m that's about 8 mg, or roughly 0.5° of false elevation; at r = 5 cm it drops to about 1.4 mg (≈ 0.08°). Starting and stopping a slew adds tangential acceleration in the same way.
+- **During slew:** average the samples, and when the BNO085 gyro shows the board turning faster than a few °/s, hold the last still reading (flagged on screen) rather than show slew-induced error.
+- **Wiring:** the STEVAL adapter is a bare DIL24 breakout. Strap it for I2C (CS high), set SA0 for the address, and add 4.7 kΩ pull-ups on SDA/SCL if nothing else on the bus has them. **Check the address, WHO_AM_I value and register map against the IIS2ICLX datasheet before coding.**
+- **Driver:** ST's platform-independent C driver for the IIS2ICLX is the starting point; wrap it for the ESP32-S3's Arduino `Wire`. An existing Arduino library hasn't been checked yet.
+- **Bench stand-in:** an ADXL345 (on order) can stand in on the bench. It isn't accurate enough over temperature for field use.
 - **Cross-checks:** BNO085 pitch (from the RVC packet), and UM982 baseline pitch (ArduSimple: ~0.23° at 1 m).
 - **Display:** `el = board_pitch + el_offset`. `el_offset` is the offset dish's fixed boresight angle relative to the board, stored in NVS.
 
@@ -75,7 +79,7 @@ Since the CoreS3 SE has no IMU, the display doesn't need to be rigidly mounted t
 
 ## Power
 
-- 13 V LiFePO4 → 5 V buck (≥ 2 A) → UM982 board (5 V input on the ArduSimple board), CoreS3 SE, BNO085 breakout (3.3 V regulator on the breakout), ADXL355 breakout (3.3 V; check whether the breakout has its own regulator).
+- 13 V LiFePO4 → 5 V buck (≥ 2 A) → UM982 board (5 V input on the ArduSimple board), CoreS3 SE, BNO085 breakout (3.3 V regulator on the breakout), IIS2ICLX STEVAL adapter (1.71–3.6 V; feed it 3.3 V, since the adapter has no regulator).
 - UM982 module: 3.0–3.6 V, ≤ 50 mV ripple, ~180 mA typical / 300 mA max, ~600 mW. Antenna bias on a separate rail from module VCC (UM982 manual §3.2).
 - Don't power the GNSS board from the CoreS3 SE Grove port. Its output is limited (680 mA on USB, 940 mA on battery), and noise is better kept on a separate supply.
 

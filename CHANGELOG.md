@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2026.12.13
+
+- Elevation sensor is now the ST IIS2ICLX (STEVAL-MKI209V1K, I2C), delivered 2026-12-13. Lower temperature drift than the ADXL355 at a fraction of the cost. Design notes cover orientation and math, full scale, wiring, calibration, and the ADXL345 as a bench stand-in only.
+- Earlier unreleased note, kept for history:
 
 - Elevation sensor identified: the ADXL355 (I2C) used in remtlm. Design notes cover its address/ID, the roll-independent elevation math and calibration to port from remtlm, mounting near the pan axis to keep slew acceleration out of the reading, and holding elevation during fast slews.
 
