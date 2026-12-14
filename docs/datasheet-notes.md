@@ -31,6 +31,39 @@ Key facts pulled from the vendor PDFs in `datasheets/` (local only, git-ignored)
 | Antennas | **Not included; needs 2 multi-band (L1/L2/E5b) antennas.** A standard GNSS antenna gives poor performance. |
 | Docs | User guide, the "how to configure Unicore UM980/981/982" tutorial, and a STEP model (links in references.md) |
 
+## Unicore N4 Commands and Logs Reference (V2 R1.1)
+
+| Item | Value | Where |
+|---|---|---|
+| Heading definition | True north to the ANT1 (master) → ANT2 (slave) baseline, clockwise. Heading is on by default | 1.3 |
+| Command syntax | Abbreviated ASCII, no checksum, e.g. `GPGGA 1`, `GPGGA COM2 1`. No port = the port the command came in on. Rate is the output **period** in seconds (0.05 = 20 Hz) | 1, 7 |
+| Heading config | `CONFIG HEADING FIXLENGTH` (default) / `VARIABLELENGTH` / `STATIC` / `LOWDYNAMIC`; `CONFIG HEADING LENGTH <cm> <tolerance cm>` | 4.8 |
+| `UNIHEADINGA` | `#UNIHEADINGA,<header>;sol stat,pos type,length,heading,pitch,reserved,hdgstddev,ptchstddev,stn id,#SVs,#solnSVs,#obs,#multi,reserved,ext sol stat,2 sig masks*crc` | 7.3.46 |
+| ASCII header | name, CPU idle, time ref, time status, GPS week, ms of week, reserved, version, leap seconds, output delay (ms) | Table 7-49 |
+| CRC | 32-bit, table polynomial 0xEDB88320, initial 0, no final XOR, over everything between `#` and `*` | 7.3, Appendix 1 |
+| Stop output | `UNLOG` (all, this port), `UNLOG GPGGA` | 8.1 |
+| Save | `SAVECONFIG`; `FRESET` clears NVM and resets the baud rate to 115200 | 8.2, 8.4 |
+| Command acks | `$command,<command>,response: OK*hh` (from SparkFun's Unicore library; not shown in the reference book) | — |
+
+## Quectel LG580P (03) (SparkFun GPS-28019)
+
+From the module specification v1.0, protocol specification v1.1, dual-antenna heading application note v1.0 and SparkFun's hookup guide. Links in [references.md](references.md).
+
+| Item | Value | Where |
+|---|---|---|
+| Function | Quad-band RTK + dual-antenna heading | Module spec |
+| Heading accuracy | 0.1° (module spec, conditions in its footnote) | Module spec |
+| Update rate | Default 10 Hz, max 20 Hz | Module spec |
+| Baseline | 0–5 m. Heading = true north to the ANT1 → ANT2 baseline; pitch + when ANT2 is higher. ENU origin at antenna 1 (RF_IN1) | Heading app note 1, 3 |
+| UARTs | Three. Default 460800 8N1. SparkFun board: UART1 on USB-C (CH342), **UART2 on the PTH pins** (what we wire), UART3 on the JST-GH | Hookup guide |
+| `PQTMTAR` | `$PQTMTAR,1,time,quality,,length,pitch,roll,heading,acc_pitch,acc_roll,acc_heading,usedSV`. Quality 4 = fixed heading, 5 = float | Protocol 2.3.42 |
+| `HDT`, `THS` | Standard true heading; LG580P only | Protocol 2.2.11–12 |
+| `PQTMCFGFIXRATE,W,<ms>` | Fix interval. 10 Hz default in rover mode | Protocol 2.3.28 |
+| `PQTMCFGBLD,W,<m>` | Baseline distance, 0–5 m, 0 = computed by the module | Protocol 2.3.43 |
+| `PQTMCFGMSGRATE,W,<msg>,<N>[,<ver>]` | Output once every N fixes; PQTM messages need the version field | Protocol 2.3.15 |
+| Acks | `$<cmd>,OK*hh` or `$<cmd>,ERROR,<code>*hh` (1 invalid parameter, 2 failed, 3 unsupported) | Protocol 2.3, Table 5 |
+| Saving | `PQTMSAVEPAR`, then restart, "to ensure that all configurations take effect" | Protocol 2.3 note |
+
 ## CEVA BNO08x (BNO080/BNO085 datasheet v1.17)
 
 | Item | Value |

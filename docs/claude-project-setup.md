@@ -11,7 +11,7 @@ In the Claude desktop app, create a new Project named **Portable dish pointer**.
 Paste this into the Project's instructions:
 
 ```
-This Project is Rus's (K2UA) portable 10/24 GHz dish pointer: a GNSS (UM982) azimuth and IIS2ICLX elevation readout on an M5Stack CoreS3 SE, for a hand-pointed portable microwave dish.
+This Project is Rus's (K2UA) portable 10/24 GHz dish pointer: a GNSS (UM982 or LG580P) azimuth and IIS2ICLX elevation readout on an M5Stack CoreS3 SE, for a hand-pointed portable microwave dish.
 
 The source of truth is the GitHub repo rusk2ua/portable-dish-pointer, cloned on Rus's Mac at ~/dev/Claude/portable-dish-pointer. Follow its CLAUDE.md for requirements, decisions, open questions, conventions and the phase plan. docs/project-history.md explains why each decision was made; docs/datasheet-notes.md holds the key numbers from the vendor PDFs in the Project files.
 

@@ -11,6 +11,7 @@ The idea came up during RP2350 project planning ([rp2350-project-ideas](https://
 | Decision | Chosen | Rejected, and why |
 |---|---|---|
 | Azimuth source | Unicore UM982 dual-antenna RTK heading (one chip, two antennas, up to 20 Hz) | **Two ordinary GPS modules** (NEO-6M/M8): meter-level position error turns into tens of degrees of heading error over a 0.9 m baseline. **Two u-blox ZED-F9Ps in moving-base mode:** u-blox caps a moving base at 5 Hz, too slow for 20–30°/s slews. **Magnetometer:** useless next to the station's steel, PA and transverter. |
+| Receiver support (2026-12-13) | Firmware supports both the UM982 and the Quectel LG580P (SparkFun GPS-28019), picked per build environment, so the board can be switched if prices change | Dropping the UM982 when the LG580P option was added. |
 | Expected accuracy | ~0.12–0.16° RMS at ~0.9 m baseline | Unicore rates 0.1°/1 m; ArduSimple says 0.14° at 1 m. Requirement is 0.5°. |
 | Smooth slewing | BNO085 gyro in UART-RVC mode (100 Hz), corrected by GNSS heading with latency compensation | GNSS alone at 20 Hz moves 1.5° per update at 30°/s and would look jumpy. |
 | Display / brain | M5Stack CoreS3 SE (on hand) | An RP2350 + OLED would work but needs more building. The CoreS3 SE has **no IMU**, so all sensors sit on the platform board and the display can go anywhere. |
