@@ -10,6 +10,10 @@ each long side. In this build:
 Holes are named the way they're printed on the board (C12 is row 12, column C).
 
 Regenerate:  python3 hardware/prototype/make_proto.py hardware/prototype
+             python3 hardware/prototype/make_proto.py hardware/prototype-lg580p --variant lg580p
+Two GNSS options share everything except the GNSS hookup (section 7 of the notes):
+  um982  = ArduSimple simpleRTK3B Compass, via its JST-GH 6-pin Pixhawk port (COM3, PPS)
+  lg580p = SparkFun GPS-28019 (Quectel LG580P), via a wire harness from its PTH pins (UART2, PPS)
 The script also runs a net check (every strip carries one net, no hole used twice) and
 stops with an error if the drawing contradicts itself.
 """
@@ -206,13 +210,22 @@ STEVAL_LEFT = ["VDDIO", "VDD", "OCS", "CSX", "SDX", "OSDO"] + ["NC"] * 6       #
 STEVAL_RIGHT = ["NC", "NC", "SDO/SA0", "SDA", "SCL", "CS", "NC", "NC", "NC", "INT2", "INT1", "GND"]  # pins 24..13
 GY_BNO = ["PS0", "PS1", "RST", "INT", "CS", "AD0", "SDA", "SCL", "GND", "VCC"]   # rows 9-18, column I
 JST = ["5V", "COM3 RX", "COM3 TX", "PPS", "EXTINT", "GND"]   # simpleRTK3B JST-GH pin 1..6, rows 25-30
+# SparkFun GPS-28019 PTH pins wired to A25-A30 (pin names as silkscreened; header/position from
+# SparkFun_GNSS_LG580P.kicad_pcb: top 1x9 J6, bottom 1x6 J10). None = row left empty.
+LG_HARNESS = [("5V", "top row"), ("RX2", "top row"), ("TX2", "top row"),
+              ("PPS", "bottom row"), (None, ""), ("GND", "top row")]
+VARIANTS = ("um982", "lg580p")
 
 
-def sensor_board():
+def sensor_board(variant="um982"):
+    if variant not in VARIANTS:
+        raise SystemExit(f"unknown variant {variant!r}; use one of {VARIANTS}")
+    lg = variant == "lg580p"
     n = Netcheck()
-    d = Drawing("Sensor head prototype: ElectroCookie half-size board",
+    d = Drawing("Sensor head prototype: ElectroCookie half-size board" + (" (LG580P option)" if lg else ""),
                 "Power in, 5 V buck, 3.3 V LDO, BNO085 (UART-RVC) and IIS2ICLX adapter in sockets, "
-                "simpleRTK3B pigtail, and the 8-wire cable to the CoreS3 SE.")
+                + ("SparkFun LG580P wire harness" if lg else "simpleRTK3B pigtail")
+                + ", and the 8-wire cable to the CoreS3 SE.")
     d.board()
 
     # ---- power input (right half, rows 1-8) ----
@@ -312,17 +325,20 @@ def sensor_board():
     n.use("I22", "I2C_SDA", "TP"); n.use("I23", "I2C_SCL", "TP")
     d.tp("I22", ""); d.tp("I23", "")
 
-    # ---- simpleRTK3B JST-GH pigtail on a 1x6 male header, rows 25-30 column A (DIL pins 7-12 are NC) ----
-    jnet = {"5V": "+5V", "GND": "GND", "COM3 RX": "UM_RX", "COM3 TX": "UM_TX", "PPS": "UM_PPS", "EXTINT": "UM_EXTINT"}
-    for i, nm in enumerate(JST):
-        n.use(f"A{25 + i}", jnet[nm], f"JST {nm}")
-        d.pin(f"A{25 + i}", "", "#6d4c41")
-    n.use("B25", "+5V", "jumper"); n.use("L525", "+5V", "jumper"); d.jumper("B25", "L525", COL["5v"])
-    n.use("B30", "GND", "jumper"); n.use("LG30", "GND", "jumper"); d.jumper("B30", "LG30", COL["gnd"])
-    n.use("B26", "UM_RX", "cable wire"); n.use("B27", "UM_TX", "cable wire"); n.use("B28", "UM_PPS", "cable wire")
-    for h, t in (("E26", "RX"), ("E27", "TX"), ("E28", "PPS")):
-        n.use(h, {"RX": "UM_RX", "TX": "UM_TX", "PPS": "UM_PPS"}[t], "TP")
-        d.tp(h, t)
+    if lg:
+        _lg580p_harness(d, n)
+    else:
+        # ---- simpleRTK3B JST-GH pigtail on a 1x6 male header, rows 25-30 column A (DIL pins 7-12 are NC) ----
+        jnet = {"5V": "+5V", "GND": "GND", "COM3 RX": "UM_RX", "COM3 TX": "UM_TX", "PPS": "UM_PPS", "EXTINT": "UM_EXTINT"}
+        for i, nm in enumerate(JST):
+            n.use(f"A{25 + i}", jnet[nm], f"JST {nm}")
+            d.pin(f"A{25 + i}", "", "#6d4c41")
+        n.use("B25", "+5V", "jumper"); n.use("L525", "+5V", "jumper"); d.jumper("B25", "L525", COL["5v"])
+        n.use("B30", "GND", "jumper"); n.use("LG30", "GND", "jumper"); d.jumper("B30", "LG30", COL["gnd"])
+        n.use("B26", "UM_RX", "cable wire"); n.use("B27", "UM_TX", "cable wire"); n.use("B28", "UM_PPS", "cable wire")
+        for h, t in (("E26", "RX"), ("E27", "TX"), ("E28", "PPS")):
+            n.use(h, {"RX": "UM_RX", "TX": "UM_TX", "PPS": "UM_PPS"}[t], "TP")
+            d.tp(h, t)
 
     # ---- rail tie and cable ----
     n.use("LG1", "GND", "rail tie"); n.use("RG1", "GND", "rail tie")
@@ -334,14 +350,15 @@ def sensor_board():
     d.wire("G22", "cable 1  wh/or  SDA", COL["i2c"], "r", lane=-0.5)
     d.wire("G23", "cable 3  wh/gn  SCL", COL["i2c"], "r", lane=0.5)
     d.wire("RG26", "cable 2  orange  GND", COL["gnd"], "r")
-    for h, t, c in (("A25", "pigtail 1  5V", COL["5v"]),
-                    ("A26", "pigtail 2 COM3 RX + cable 5 wh/bl (B26)", COL["gps"]),
-                    ("A27", "pigtail 3 COM3 TX + cable 4 blue (B27)", COL["gps"]),
-                    ("A28", "pigtail 4 PPS + cable 8 brown (B28)", COL["gps"]),
-                    ("A29", "pigtail 5  EXTINT (not used)", "#999"), ("A30", "pigtail 6  GND", COL["gnd"])):
-        d.wire(h, t, c, "l")
-    for h in ("B26", "B27", "B28"):
-        d.pin(h, "", COL["sig"])
+    if not lg:
+        for h, t, c in (("A25", "pigtail 1  5V", COL["5v"]),
+                        ("A26", "pigtail 2 COM3 RX + cable 5 wh/bl (B26)", COL["gps"]),
+                        ("A27", "pigtail 3 COM3 TX + cable 4 blue (B27)", COL["gps"]),
+                        ("A28", "pigtail 4 PPS + cable 8 brown (B28)", COL["gps"]),
+                        ("A29", "pigtail 5  EXTINT (not used)", "#999"), ("A30", "pigtail 6  GND", COL["gnd"])):
+            d.wire(h, t, c, "l")
+        for h in ("B26", "B27", "B28"):
+            d.pin(h, "", COL["sig"])
     d.wire("L516", "cable 6  green  +5 V", COL["5v"], "l")
     n.use("L516", "+5V", "cable"); n.use("RG26", "GND", "cable")
 
@@ -393,6 +410,11 @@ def sensor_board():
         "The sensor board itself hangs on ST's flat cable: bolt it",
         "flat, X arrow along the boresight, near the pan axis.",
         "",
+    ] + (LG_NOTES if lg else UM_NOTES))
+    return d, n
+
+
+UM_NOTES = [
         "## 7. simpleRTK3B pigtail, A25-A30",
         "JST-GH 6-pin to 0.1 in pigtail into a 1x6 header: pin 1 (5 V)",
         "in A25 ... pin 6 (GND) in A30; cable wires 5, 4, 8 in B26-B28.",
@@ -402,19 +424,57 @@ def sensor_board():
         "## 8. Cable to the CoreS3 SE (Cat6, T568B colors)",
         "1 SDA  2 GND | 3 SCL  6 +5V | 4 COM3 TX  5 COM3 RX | 7 BNO TX  8 PPS",
         "Test loops: J11 RST, E26-E28 RX/TX/PPS, I22/I23 SDA/SCL.",
-    ])
-    return d, n
+]
+
+LG_NOTES = [
+        "## 7. SparkFun LG580P harness, A25-A30",
+        "The SparkFun board sits beside this one on 4-40 standoffs.",
+        "Solder 5 short wires (or a 1x6 header + Dupont leads) from",
+        "its PTH pins: 5V -> A25, RX2 -> A26, TX2 -> A27,",
+        "PPS -> A28, GND -> A30 (A29 empty). 5V, GND, TX2, RX2 are on",
+        "the top 1x9 row (GND 5V 3V3 TX2 RX2 ...); PPS is on the",
+        "bottom row (GND 3V3 SDA SCL SRDY RTK PPS RST 3V3_EN EVENT).",
+        "Leave its 3V3 pins alone: they're its own LDO's OUTPUT.",
+        "Cable wires 5, 4, 8 in B26-B28. B25 -> +5 V, B30 -> GND.",
+        "These rows share strips with the adapter's NC pins 7-12.",
+        "",
+        "## 8. Cable to the CoreS3 SE (Cat6, T568B colors)",
+        "1 SDA  2 GND | 3 SCL  6 +5V | 4 GNSS TX  5 GNSS RX | 7 BNO TX  8 PPS",
+        "Same pins as the UM982 option: TX2 -> G18, RX2 <- G17, PPS -> G10.",
+        "Test loops: J11 RST, E26-E28 RX/TX/PPS, I22/I23 SDA/SCL.",
+]
 
 
-def main(out):
-    d, n = sensor_board()
+def _lg580p_harness(d, n):
+    """GNSS hookup for the SparkFun GPS-28019: wires from its PTH pins into A25-A30."""
+    net = {"5V": "+5V", "GND": "GND", "RX2": "LG_RX", "TX2": "LG_TX", "PPS": "LG_PPS"}
+    col = {"5V": COL["5v"], "GND": COL["gnd"]}
+    cable = {"RX2": " + cable 5 wh/bl (B26)", "TX2": " + cable 4 blue (B27)", "PPS": " + cable 8 brown (B28)"}
+    for i, (pin, where) in enumerate(LG_HARNESS):
+        h = f"A{25 + i}"
+        if pin is None:
+            continue
+        n.use(h, net[pin], f"LG580P {pin}")
+        d.pin(h, "", "#6d4c41")
+        d.wire(h, f"SparkFun {pin} ({where}){cable.get(pin, '')}", col.get(pin, COL["gps"]), "l")
+    n.use("B25", "+5V", "jumper"); n.use("L525", "+5V", "jumper"); d.jumper("B25", "L525", COL["5v"])
+    n.use("B30", "GND", "jumper"); n.use("LG30", "GND", "jumper"); d.jumper("B30", "LG30", COL["gnd"])
+    n.use("B26", "LG_RX", "cable wire"); n.use("B27", "LG_TX", "cable wire"); n.use("B28", "LG_PPS", "cable wire")
+    for h, t in (("E26", "RX"), ("E27", "TX"), ("E28", "PPS")):
+        n.use(h, {"RX": "LG_RX", "TX": "LG_TX", "PPS": "LG_PPS"}[t], "TP")
+        d.tp(h, t)
+
+
+def main(out, variant="um982"):
+    d, n = sensor_board(variant)
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "proto-sensor-board.svg"), "w") as f:
+    stem = "proto-sensor-board" + ("" if variant == "um982" else f"-{variant}")
+    with open(os.path.join(out, stem + ".svg"), "w") as f:
         f.write(d.svg())
     nets = {}
     for s, net in n.strips.items():
         nets.setdefault(net, []).append(s)
-    with open(os.path.join(out, "proto-sensor-board-nets.txt"), "w") as f:
+    with open(os.path.join(out, stem + "-nets.txt"), "w") as f:
         f.write("# Net -> strips (row+L/R half, or rail). Generated by make_proto.py; do not edit.\n")
         for net in sorted(nets):
             f.write(f"{net}: {' '.join(sorted(nets[net], key=lambda s: (len(s), s)))}\n")
@@ -422,4 +482,9 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(__file__))
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("out", nargs="?", default=os.path.dirname(os.path.abspath(__file__)))
+    ap.add_argument("--variant", choices=VARIANTS, default="um982")
+    a = ap.parse_args()
+    main(a.out, a.variant)
