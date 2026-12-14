@@ -142,6 +142,21 @@ static void test_update_position_merges_gga_and_rmc() {
   TEST_ASSERT_FALSE(updatePosition(f, 1002, p));
 }
 
+// Regression: RMC alone gives a position (before the first GGA), and a
+// void RMC ('V') clears it.
+static void test_update_position_from_rmc_alone() {
+  Position p;
+  Fields f;
+  splitFields("$GNRMC,120000.000,A,4237.12345,N,07737.54321,W,0.0,0.0,141226,,,R,V*0C", f);
+  TEST_ASSERT_TRUE(updatePosition(f, 5, p));
+  TEST_ASSERT_TRUE(p.valid);
+  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 42.0 + 37.12345 / 60.0, p.lat_deg);
+  TEST_ASSERT_DOUBLE_WITHIN(1e-9, -(77.0 + 37.54321 / 60.0), p.lon_deg);
+  splitFields("$GNRMC,120001.000,V,,,,,,,141226,,,N,V*00", f);
+  TEST_ASSERT_TRUE(updatePosition(f, 6, p));
+  TEST_ASSERT_FALSE(p.valid);
+}
+
 static void test_parse_hdt_ths() {
   Fields f;
   Hdt h;
@@ -173,6 +188,7 @@ int main() {
   RUN_TEST(test_parse_gga_west_and_empty_fix);
   RUN_TEST(test_parse_rmc_date);
   RUN_TEST(test_update_position_merges_gga_and_rmc);
+  RUN_TEST(test_update_position_from_rmc_alone);
   RUN_TEST(test_parse_hdt_ths);
   return UNITY_END();
 }

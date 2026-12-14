@@ -71,7 +71,8 @@ class Receiver {
   float rate_hz_ = 0;
 };
 
-// Builds the driver for `type`. The object lives for the life of the program.
+// Builds a new driver for `type`, writing to `out`. The caller owns it
+// (the app makes one at boot and keeps it).
 Receiver* makeReceiver(ReceiverType type, Output& out);
 
 }  // namespace gnss

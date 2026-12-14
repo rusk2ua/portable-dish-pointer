@@ -62,15 +62,11 @@ void Receiver::poll(uint32_t now_ms) {
 
 Receiver* makeReceiver(ReceiverType type, Output& out) {
   switch (type) {
-    case ReceiverType::UM982: {
-      static Um982Receiver um982(out);
-      return &um982;
-    }
+    case ReceiverType::UM982:
+      return new Um982Receiver(out);
     case ReceiverType::LG580P:
-    default: {
-      static Lg580pReceiver lg580p(out);
-      return &lg580p;
-    }
+    default:
+      return new Lg580pReceiver(out);
   }
 }
 

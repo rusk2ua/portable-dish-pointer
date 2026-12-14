@@ -81,6 +81,10 @@ static void test_ack_matching() {
   splitFields("$command,UNIHEADINGA 0.05,response: OK*1A", f);
   TEST_ASSERT_EQUAL(Ack::Ok, unicoreAck(f, "UNIHEADINGA 0.05"));
   TEST_ASSERT_EQUAL(Ack::None, unicoreAck(f, "GPGGA 1"));
+  // Regression: a prefix isn't a match ("GPGGA 1" must not take the ack for "GPGGA 10").
+  splitFields("$command,GPGGA 10,response: OK*00", f);
+  TEST_ASSERT_EQUAL(Ack::None, unicoreAck(f, "GPGGA 1"));
+  TEST_ASSERT_EQUAL(Ack::Ok, unicoreAck(f, "gpgga 10"));
   splitFields("$command,GPGGA 1,response: PARSING FAILD NO MATCHING FUNC GPGGAX*0D", f);
   TEST_ASSERT_EQUAL(Ack::Error, unicoreAck(f, "GPGGA 1"));
   splitFields("$GNGGA,120000.000,4237.12345,N,07737.54321,W,4,24,0.6,300.0,M,-34.0,M,1.0,0000*56", f);
@@ -153,10 +157,28 @@ static void test_receiver_flow() {
 
 static void test_factory_selects_driver() {
   Capture out;
-  TEST_ASSERT_EQUAL_STRING("UM982", makeReceiver(ReceiverType::UM982, out)->name());
-  TEST_ASSERT_EQUAL_STRING("LG580P", makeReceiver(ReceiverType::LG580P, out)->name());
-  TEST_ASSERT_EQUAL_UINT32(115200, makeReceiver(ReceiverType::UM982, out)->defaultBaud());
-  TEST_ASSERT_EQUAL_UINT32(460800, makeReceiver(ReceiverType::LG580P, out)->defaultBaud());
+  Receiver* um = makeReceiver(ReceiverType::UM982, out);
+  Receiver* lg = makeReceiver(ReceiverType::LG580P, out);
+  TEST_ASSERT_EQUAL_STRING("UM982", um->name());
+  TEST_ASSERT_EQUAL_STRING("LG580P", lg->name());
+  TEST_ASSERT_EQUAL_UINT32(115200, um->defaultBaud());
+  TEST_ASSERT_EQUAL_UINT32(460800, lg->defaultBaud());
+  delete um;
+  delete lg;
+}
+
+// Regression: each call gets its own driver bound to the Output it was given.
+static void test_factory_binds_each_output() {
+  Capture a, b;
+  Receiver* ra = makeReceiver(ReceiverType::UM982, a);
+  Receiver* rb = makeReceiver(ReceiverType::UM982, b);
+  TEST_ASSERT_TRUE(ra != rb);
+  Settings s;
+  rb->begin(s, 0);
+  TEST_ASSERT_EQUAL_STRING("", a.data.c_str());
+  TEST_ASSERT_EQUAL_STRING("UNLOG\r\n", b.data.c_str());
+  delete ra;
+  delete rb;
 }
 
 int main() {
@@ -169,5 +191,6 @@ int main() {
   RUN_TEST(test_config_commands);
   RUN_TEST(test_receiver_flow);
   RUN_TEST(test_factory_selects_driver);
+  RUN_TEST(test_factory_binds_each_output);
   return UNITY_END();
 }

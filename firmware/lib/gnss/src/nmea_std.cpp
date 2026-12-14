@@ -86,6 +86,16 @@ bool updatePosition(const Fields& f, uint32_t now_ms, Position& pos) {
   }
   Rmc r;
   if (parseRmc(f, r)) {
+    // RMC also carries a fix, so a position shows up before the first GGA.
+    // GGA (sent every second too) then fills in quality, satellites and altitude.
+    if (r.data_valid && r.has_pos) {
+      pos.lat_deg = r.lat_deg;
+      pos.lon_deg = r.lon_deg;
+      pos.valid = true;
+      pos.rx_ms = now_ms;
+    } else if (!r.data_valid) {
+      pos.valid = false;
+    }
     if (r.has_date) {
       pos.has_date = true;
       pos.year = r.year;

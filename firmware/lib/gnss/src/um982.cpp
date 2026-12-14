@@ -83,7 +83,8 @@ HeadingQuality unicorePosTypeQuality(const char* p) {
 
 Ack unicoreAck(const Fields& f, const char* cmd) {
   if (!startsWithNoCase(f[0], "command") || f[0][7] != '\0') return Ack::None;
-  if (!startsWithNoCase(f[1], cmd)) return Ack::None;
+  // Exact (case-insensitive) match, so "GPGGA 1" isn't acked by "GPGGA 10".
+  if (strlen(f[1]) != strlen(cmd) || !startsWithNoCase(f[1], cmd)) return Ack::None;
   for (int i = 2; i < f.n; i++) {
     if (containsNoCase(f[i], "response")) return containsNoCase(f[i], "OK") ? Ack::Ok : Ack::Error;
   }

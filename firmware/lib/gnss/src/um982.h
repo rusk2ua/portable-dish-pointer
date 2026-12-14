@@ -46,6 +46,7 @@ bool parseUniHeading(const Fields& f, UniHeading& out);
 HeadingQuality unicorePosTypeQuality(const char* pos_type);
 
 // "$command,<cmd>,response: OK" -> Ok; a response naming <cmd> without OK -> Error.
+// <cmd> must match the echoed command exactly (case-insensitive).
 Ack unicoreAck(const Fields& f, const char* cmd);
 
 // Fills `seq` with the UM982 setup for `s`. Exposed for tests.
