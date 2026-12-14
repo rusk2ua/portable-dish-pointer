@@ -3,6 +3,7 @@
 | Qty | Item | Status | Notes |
 |---|---|---|---|
 | 1 | UM982 dual-antenna heading board: ArduSimple simpleRTK3B Compass (alternates: Holybro H-RTK UM982, generic UM982 board) | to buy | Check current pricing before ordering |
+| (1) | *Alternate:* SparkFun GPS-28019, Quectel LG580P quad-band heading breakout | option | Replaces the UM982 board if the price is better. 4-40 holes, SMA jacks, 5 V in. Builds: hardware/prototype-lg580p/, hardware/pcb-lg580p/. Needs 4 × 11 mm standoffs and 1×9 + 1×10 male headers on the SparkFun board (female sockets on the PCB). |
 | 2 | Identical multi-band (L1/L2/L5) active helical GNSS antennas, SMA | to buy | Must be a matched pair; standard single-band antennas won't work |
 | 2 | Short SMA coax runs of equal length | to buy | |
 | 2 | Short masts / standoffs | to make | Antenna phase centers above the dish rim |
@@ -16,6 +17,6 @@
 | 1 | M5Stack Proto module (M5-Bus) | to buy | Display-end breakout: UARTs only reach the CoreS3 SE through M5-Bus |
 | 1 | Phoenix Contact 1729128, 2-pos 5.08 mm screw terminal | to buy | Rus's standard board power connector |
 | 1 | SB540 Schottky, MCP1700-3302E/TO LDO, passives | to buy | See hardware/prototype/README.md |
-| 1 | JST-GH 6-pin to 0.1" pigtail | to buy | simpleRTK3B Pixhawk port to the prototype board |
+| 1 | JST-GH 6-pin to 0.1" pigtail | to buy | simpleRTK3B Pixhawk port to the prototype board (UM982 option only) |
 | 1 | Weatherproof enclosure for the sensor head on the board | to buy | |
 | 1 | Clear-front rain cover for the CoreS3 SE | to buy/make | |
