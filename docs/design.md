@@ -10,7 +10,7 @@ Status: **concept / pre-purchase.** Nothing here has been built or tested yet.
  │ [Helical ANT1]                [Helical ANT2]│            │ M5Stack CoreS3 SE    │
  │   (rear, master)               (front, slave)│            │  ESP32-S3            │
  │        \                         /           │            │  2.0" 320x240 IPS    │
- │         ── UM982 heading board ──  UART ─────┼── cable ──▶│  UART1 ◀ UM982       │
+ │         ── GNSS heading board ───  UART ─────┼── cable ──▶│  UART1 ◀ GNSS        │
  │             BNO085 (UART-RVC)       UART ────┼── cable ──▶│  UART2 ◀ BNO085      │
  │             IIS2ICLX (elevation)   I2C ──────┼── cable ──▶│  I2C   ◀ IIS2ICLX    │
  │             5 V buck ◀ 13 V LiFePO4  5 V ────┼── cable ──▶│  5 V in              │
@@ -19,14 +19,19 @@ Status: **concept / pre-purchase.** Nothing here has been built or tested yet.
 
 Since the CoreS3 SE has no IMU, the display doesn't need to be rigidly mounted to the platform. Every sensor that has to move with the dish is on the board.
 
-## Heading: UM982 dual-antenna RTK
+## Heading: dual-antenna RTK (UM982 or LG580P)
 
-- **Antenna order:** the baseline runs rear → front along the board centerline, parallel to the dish boresight. Master (ANT1) is at the rear and slave (ANT2) at the front, so the reported heading is the direction the dish points.
+Two receivers are supported, picked per firmware build (see [firmware/README.md](../firmware/README.md)): the **Unicore UM982** on the ArduSimple simpleRTK3B Compass, and the **Quectel LG580P** on the SparkFun GPS-28019. Both report heading as true north to the ANT1 → ANT2 baseline, both run heading at up to 20 Hz, and both wire to the CoreS3 SE the same way. The notes below that name the UM982 were written for it first; LG580P differences are called out.
+
+
+- **Antenna order:** the baseline runs rear → front along the board centerline, parallel to the dish boresight. Master (ANT1) is at the rear and slave (ANT2) at the front (on the SparkFun LG580P board, `Antenna-1` rear and `Antenna-2` front), so the reported heading is the direction the dish points.
 - **Accuracy:** 0.1° RMS per 1 m baseline (Unicore). ArduSimple says 0.14° at 1 m. At ~0.9 m, expect roughly 0.12–0.16° RMS, well within R1.
 - **Rate:** RTK + attitude up to 20 Hz (ArduSimple). ArduSimple also lists "Standalone, SBAS, GNSS + attitude: up to 50 Hz". **Test whether heading-only mode, with no base corrections, runs above 20 Hz.** That's our use case.
 - **Startup:** cold start < 30–35 s, heading initialization < 5 s typical. It stays locked if kept powered (R4).
 - **Health checks to show on screen:** heading solution status (none / float / fixed); satellites used; **measured baseline length vs. configured length** (a mismatch of more than ~1 cm means don't trust the heading); age of the last heading.
-- **Output messages:** use the UM982 heading log (e.g. Unicore `UNIHEADING`, or NMEA heading/pitch/roll messages). **Confirm exact log names and the 20 Hz configuration in the Unicore commands reference before coding.** That manual isn't in `datasheets/` yet.
+- **Output messages and setup (as coded in `firmware/lib/gnss/`, checked against the vendor manuals):**
+  - **UM982:** `UNIHEADINGA` (solution status, position type, baseline length, heading, pitch, their standard deviations, satellites; the log header also gives GPS time and the receiver's output delay). Setup on the port it's wired to: `UNLOG`, `CONFIG HEADING FIXLENGTH`, optional `CONFIG HEADING LENGTH <cm> <tolerance cm>`, `GPGGA 1`, `GPRMC 1`, `UNIHEADINGA 0.05` (rates are periods in seconds). Fixed = position type `NARROW_INT`/`WIDE_INT`/`L1_INT`. Every log is CRC-32 checked.
+  - **LG580P:** `$PQTMTAR` (quality 4 = fixed, 5 = float; baseline length, pitch, roll, heading, accuracy estimates, satellites used). Setup: `PQTMCFGFIXRATE,W,50` (20 Hz), `PQTMCFGBLD,W,<m>` (0 = auto), `PQTMCFGMSGRATE,W,PQTMTAR,1,1`, GGA and RMC once a second, HDT/THS/GSV/GSA/VTG/GLL off. Quectel says to save and restart after changing settings to be sure they take effect, so **check on the bench that the fix rate really goes to 20 Hz without a save** (the screen shows the measured rate). `HDT`/`THS` are parsed as a fallback but carry no fix status. Default UART speed is 460800 (UM982: 115200).
 
 ## Slew smoothing: BNO085 gyro + GNSS correction
 
@@ -54,13 +59,13 @@ Since the CoreS3 SE has no IMU, the display doesn't need to be rigidly mounted t
 - **Init sequence:** read WHO_AM_I (`0x0F`) and expect `0x6B`; write CTRL9_XL (`0x18`) = `0xE2` (DEVICE_CONF = 1, which the datasheet requires); CTRL3_C (`0x12`) with BDU set; CTRL1_XL (`0x10`) for ODR and ±1 g. Read X/Y from `0x28`–`0x2B` and temperature from `0x20`–`0x21`. Register details are in [datasheet-notes.md](datasheet-notes.md).
 - **Driver:** a small hand-written I2C driver over Arduino `Wire` covers the few registers needed. ST's platform-independent C driver is the fallback if the embedded features (FIFO, filters) are wanted later.
 - **Bench stand-in:** an ADXL345 (on order) can stand in on the bench. It isn't accurate enough over temperature for field use.
-- **Cross-checks:** BNO085 pitch (from the RVC packet), and UM982 baseline pitch (ArduSimple: ~0.23° at 1 m).
+- **Cross-checks:** BNO085 pitch (from the RVC packet), and the GNSS baseline pitch (UM982 `UNIHEADING`, ArduSimple: ~0.23° at 1 m; LG580P `PQTMTAR`, positive when ANT2 is higher).
 - **Display:** `el = board_pitch + el_offset`. `el_offset` is the offset dish's fixed boresight angle relative to the board, stored in NVS.
 
 ## Calibration (sun noise)
 
 1. Point at the sun and peak 10 GHz sun noise by ear/meter on the IC-705.
-2. Press **SUN CAL**. Firmware computes the sun's true az/el from the UM982 position plus GNSS time (NOAA/SPA-class algorithm, < 0.05° error), then stores `az_cal = sun_az − measured_az` and `el_offset = sun_el − board_pitch`.
+2. Press **SUN CAL**. Firmware computes the sun's true az/el from the GNSS receiver's position (GGA) plus date and time (RMC) (NOAA/SPA-class algorithm, < 0.05° error), then stores `az_cal = sun_az − measured_az` and `el_offset = sun_el − board_pitch`.
 3. Offsets persist across power cycles. A **manual entry** screen covers the case of no sun: a known beacon or landmark bearing.
 4. The 10 and 24 GHz bands share the dish and feed with no squint, so one calibration covers both.
 
@@ -86,5 +91,5 @@ Since the CoreS3 SE has no IMU, the display doesn't need to be rigidly mounted t
 
 ## CoreS3 SE interface notes (verify against the M5Stack pinmap)
 
-- The ESP32-S3 has three hardware UARTs with flexible pin mapping. Use UART1 for the UM982 (TX+RX, since commands go to it) and UART2 for the BNO085 (RX only).
+- The ESP32-S3 has three hardware UARTs with flexible pin mapping. Use UART1 for the GNSS receiver (TX+RX, since commands go to it; GNSS TX → G18, G17 → GNSS RX, PPS → G10) and UART2 for the BNO085 (RX only).
 - Port A (Grove) is the external I2C port. Candidate UART pins come from the M5-Bus header. **Confirm free GPIOs on the CoreS3 SE pinmap before wiring.** The internal I2C bus carries the AXP2101, touch, RTC and IO expander.

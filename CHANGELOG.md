@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.13h
+
+- Firmware: GNSS layer with drivers for both heading receivers, picked per PlatformIO environment (`cores3se-lg580p`, `cores3se-um982`). Same wiring for both.
+  - LG580P: `PQTMTAR` heading, pitch, baseline and quality, with `HDT`/`THS` as a fallback; setup with `PQTMCFGFIXRATE`, `PQTMCFGBLD` and `PQTMCFGMSGRATE`.
+  - UM982: `UNIHEADINGA` with its CRC-32 checked; setup with `UNLOG`, `CONFIG HEADING` and log rates.
+  - Shared: NMEA framing and checksum, GGA/RMC position and date, and a setup sequencer with ack, timeout and retry.
+- Host tests (`pio test -e native`, 31 tests) and a GitHub Actions workflow that runs them and builds both firmware variants.
+- CoreS3 SE bench screen for Phase 1: heading, fix quality, baseline, pitch, satellites, measured rate, position, UTC, PPS.
+- Docs: design, datasheet notes (Unicore command reference, LG580P), references and CLAUDE.md now cover both receivers.
+
 ## 2026.12.13g
 
 - Second GNSS option, kept beside the UM982 work (which is unchanged): the SparkFun GPS-28019 (Quectel LG580P quad-band heading breakout).
