@@ -1,0 +1,41 @@
+portable-dish-pointer sensor head Rev A (2026-12-13),,,,
+Qty,Refs,Value,Footprint,Part / notes
+1,A1,simpleRTK3B Compass,Arduino_UNO_R3_Shield,"ArduSimple simpleRTK3B Compass (UM982), plugged in as an Uno shield on female headers (1x8, 1x6, 1x10, 1x8). Power only: 5V and GND."
+1,C1,100uF 35V,CP_Radial_D8.0mm_P3.50mm,"100 uF 35 V aluminum electrolytic, 8 mm dia, 3.5 mm pitch"
+1,C2,47uF 10V,CP_Radial_D5.0mm_P2.00mm,"47 uF 10 V aluminum electrolytic, 5 mm dia, 2 mm pitch"
+1,C3,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,"100 nF ceramic disc, 5 mm pitch"
+2,C4 C5,1uF,C_Disc_D5.0mm_W2.5mm_P5.00mm,"1 uF ceramic disc (X7R), 5 mm pitch"
+1,C6,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,"100 nF ceramic disc, 5 mm pitch (at U3)"
+1,C7,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,"100 nF ceramic disc, 5 mm pitch (at U4)"
+1,D1,SB540,D_DO-201AD_P15.24mm_Horizontal,"SB540 Schottky, 40 V 5 A, DO-201AD (reverse-polarity protection)"
+1,D2,LED 3mm,LED_D3.0mm,3 mm LED (5 V power indicator)
+1,FB1,Ferrite bead,L_Axial_L5.3mm_D2.2mm_P7.62mm_Horizontal_Vishay_IM-1,Axial ferrite bead (or a slip-on bead on a wire link)
+1,J1,13.8V IN,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal","Phoenix Contact 1729128 (MKDS 1,5/2-5,08), Mouser 651-1729128"
+1,J2,simpleRTK3B COM3 (Pixhawk port),PinHeader_1x06_P2.54mm_Vertical,"1x6 male header, for a JST-GH 6-pin to 0.1 in pigtail from the simpleRTK3B Pixhawk port"
+1,J3,RJ45 to CoreS3 SE,RJ45_Amphenol_54602-x08_Horizontal,"RJ45 8P8C through-hole jack, unshielded (Amphenol 54602-908 or equivalent); Cat6 T568B"
+1,J4,I2C expansion,PinHeader_1x04_P2.54mm_Vertical,"I2C expansion pads SDA SCL 3V3 GND, 0.1 in (fit a 1x4 header only if needed)"
+1,R1,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,2.2 kOhm 1/4 W axial
+2,R2 R3,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,4.7 kOhm 1/4 W axial (I2C pull-up)
+0,R4,4.7k DNP,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,"DNP. Pull-up footprint for the expansion bus, do not fit (R2 already pulls SDA up)"
+0,R5,4.7k DNP,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,"DNP. Pull-up footprint for the expansion bus, do not fit (R3 already pulls SCL up)"
+1,TP1,+5V,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP2,+3V3,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+2,TP3 TP4,GND,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP5,UM_TX,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP6,UM_RX,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP7,UM_PPS,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP8,BNO_TX,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP9,I2C_SDA,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP10,I2C_SCL,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP11,BNO_RST,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,TP12,IIS_INT1,TestPoint_Keystone_5000-5004_Miniature,"Keystone 5000-series miniature test loop (5000 red, 5001 black, 5002 white...)"
+1,U1,Mini560 5V buck,Mini560_FlyingLeads_30x20mm,"Mini560 fixed 5 V buck module on foam tape, flying leads (1 IN+, 2 IN-, 3 OUT+, 4 OUT-)"
+1,U2,MCP1700-3302E/TO,TO-92_Inline,"Microchip MCP1700-3302E/TO, 3.3 V 250 mA LDO, TO-92"
+1,U3,GY-BNO08X (BNO085),PinSocket_1x10_P2.54mm_Vertical,"1x10 female socket for the GY-BNO08X module (VCC GND SCL SDA AD0 CS INT RST PS1 PS0). PS1=0, PS0=1: UART-RVC; SDA pin = TX out."
+1,U4,IIS2ICLX (STEVAL-MKIGIB2V1 DIL24),DIP-24_W15.24mm_Socket,"24-pin 0.6 in DIP socket for the STEVAL-MKIGIB2V1 DIL24 adapter (IIS2ICLX). 1 VDDIO, 2 VDD, 13 GND, 14 INT1, 19 CS, 20 SCL, 21 SDA, 22 SDO/SA0."
+
+Qty,Item,"Not on the board, needed to build it",,
+4,A1 headers,"Female headers for the shield: 1x8, 1x6, 1x10, 1x8 (Arduino Uno R3 stacking set)",,
+1,J2 cable,JST-GH 6-pin to 0.1 in female pigtail (simpleRTK3B Pixhawk port to J2),,
+1,U4 adapter,STEVAL-MKI209V1K kit: STEVAL-MKIGIB2V1 DIL24 adapter plugs into U4; sensor board on ST's flat cable,,
+4,H1-H4,M3 (or #4-40) standoffs and screws; 4 more for the shield's own holes,,

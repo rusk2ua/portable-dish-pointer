@@ -9,3 +9,10 @@ build/
 datasheets/*
 !datasheets/README.md
 *.pdf
+# KiCad local state
+*.kicad_prl
+fp-info-cache
+*-backups/
+*.lck
+!hardware/pcb/*.pdf
+!hardware/pcb/fab/*.pdf
