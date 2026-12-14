@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026.12.13g
+
+- Second GNSS option, kept beside the UM982 work (which is unchanged): the SparkFun GPS-28019 (Quectel LG580P quad-band heading breakout).
+- Prototype: hardware/prototype-lg580p/, drawn by `make_proto.py --variant lg580p`. Only the GNSS hookup (rows 25-30) differs: a 5-wire harness from the SparkFun PTH pins (5V, GND, TX2, RX2, PPS). The UM982 drawing is byte-identical; new tests pin both variants.
+- PCB: hardware/pcb-lg580p/, KiCad 10, 100 x 90 mm. The SparkFun board plugs into 1x9 and 1x10 female sockets on 11 mm standoffs; positions from SparkFun's KiCad file. ERC 0/0, DRC 0, 0 unconnected, parity clean. Its 3V3/SDA/SCL pins are left unconnected. Same cable pinout to the CoreS3 SE.
+- Not done: LG580P firmware support (config and heading-message parser).
+
+## 2026.12.13f
+
+- Sensor-head PCB Rev A in KiCad 10 (hardware/pcb/): schematic and board generated from one parts table (gen/design.py), the board built from the schematic's netlist, routed by a scripted maze router, GND pours on both layers. 100 × 90 mm, all through-hole. ERC 0, DRC 0 (all severities), 0 unconnected, 0 schematic-parity issues.
+- Outputs: JLCPCB Gerber/drill zip, schematic PDF, full-size Letter print with 100 mm scale bar, top/bottom renders, BOM. I2C expansion pads J4 with DNP pull-ups R4/R5.
+
+## 2026.12.13e
+
+- Sensor-head prototype on an ElectroCookie half-size board: hole-by-hole drawing, net check and build notes in hardware/prototype/ (same style as the remtlm prototype drawings).
+- Decisions: simpleRTK3B Compass plugs in as an Uno shield on the PCB (beside the prototype board for now); Phoenix 1729128 power terminal; SB540 Schottky reverse-polarity protection; MCP1700 3.3 V LDO; IIS2ICLX at 0x6A; Cat6 cable (T568B) to an M5Stack Proto module on the CoreS3 SE's M5-Bus; GY-BNO08X modules (Rus's) instead of the Adafruit breakout.
+
 ## 2026.12.13d
 
 - PCB toolchain decided: KiCad, JLCPCB fabrication, hand assembly by Rus. CLAUDE.md and hardware/README.md updated with the parts and design rules that follow from it.

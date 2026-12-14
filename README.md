@@ -2,7 +2,7 @@
 
 Real-time true-north **azimuth** and **elevation** readout for a hand-pointed portable 10/24 GHz microwave dish. It uses dual-antenna GNSS heading (Unicore UM982), a BNO085 gyro for smooth fast slewing, and an M5Stack CoreS3 SE as the display.
 
-**Version:** 2026.12.13d
+**Version:** 2026.12.13g
 **Status:** concept / design. No hardware purchased or tested yet.
 
 ## Goals
@@ -26,12 +26,14 @@ Details: [docs/design.md](docs/design.md) · Datasheet notes: [docs/datasheet-no
 | `docs/` | Design, datasheet notes, BOM, references |
 | `firmware/` | ESP32-S3 (CoreS3 SE) firmware, coming in Phase 2–3 |
 | `tools/` | Python bench and test tools, coming in Phase 1 |
-| `hardware/` | Wiring and mounting drawings |
+| `hardware/` | Sensor-head PCB (KiCad 10) and prototype drawings, each in two GNSS options: UM982 (primary) and SparkFun LG580P (alternate) |
 | `datasheets/` | Local vendor PDFs, **git-ignored** (see docs/references.md) |
 
 ## What has and hasn't been tested
 
 Nothing has been built or tested. All performance numbers are vendor specs, not measurements.
+
+The Rev A sensor-head PCB design passes KiCad's ERC and DRC (including schematic parity), but it hasn't been ordered, fit-checked on paper or built. See [hardware/pcb/README.md](hardware/pcb/README.md). The LG580P alternate (hardware/pcb-lg580p/, hardware/prototype-lg580p/) is in the same state, and the firmware doesn't support the LG580P yet.
 
 ## License
 
