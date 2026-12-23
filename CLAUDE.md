@@ -32,10 +32,10 @@ A real-time **azimuth and elevation readout** for Rus's (K2UA) portable 10/24 GH
 
 ### Open questions (ask Rus before assuming)
 
-1. Elevation sensor: IIS2ICLX on I2C (settled, delivered; datasheet notes in docs/datasheet-notes.md). Mounted within 5–10 cm of the pan axis; full accuracy needed only when still or slewing slowly for peaking. Platform-to-display cable is < 1 m, so I2C runs over it directly. Still open: what the STEVAL-MKI209V1K adapter already has fitted (pull-ups, SA0/CS straps), and the address Rus picks (`0x6A` or `0x6B`).
-2. Wired cable from the platform to the display, or a short-range wireless link? Phase 1 is wired.
+1. Elevation sensor mounting: within 5–10 cm of the pan axis; full accuracy needed only when still or slewing slowly for peaking. The electrical side is settled: IIS2ICLX on I2C at `0x6A` (SA0 to GND), and the STEVAL adapter has no pull-ups, so the board supplies them (hardware/prototype/README.md).
+2. Whether to add an optional wireless display link later (Phase 5). The link is wired: Cat6 to an M5Stack Proto module on the CoreS3 SE.
 3. EME use: if the platform tilts to high elevations, the antennas tilt with it. See "Antenna mounting" in docs/design.md about putting them on a part that pans but doesn't tilt.
-4. Purchase choices: which UM982 board and which helical antennas.
+4. Purchase choices: the UM982 board (primary) or the SparkFun GPS-28019 with the LG580P (alternate, no firmware support yet), and which helical antennas.
 5. Enclosure and rain protection for the CoreS3 SE (it isn't weatherproof).
 
 Why each decision was made, what it beat, and current parts status: [docs/project-history.md](docs/project-history.md). Setting this up as a Claude desktop Project: [docs/claude-project-setup.md](docs/claude-project-setup.md).
@@ -66,4 +66,4 @@ Why each decision was made, what it beat, and current parts status: [docs/projec
 3. **Fusion + display:** GNSS heading corrects gyro yaw with latency compensation. Big az/el readout and status line.
 4. **Platform install:** mount the antennas, IMU and elevation sensor; first field test; sun calibration.
 5. **Polish:** night (red) mode, stored offsets, optional moon position for EME, an optional wireless display link.
-6. **Sensor-head PCB:** once the prototype works, replace the hand wiring on the platform board with one carrier PCB holding: the UM982 board (or its connector), the BNO085 (module or chip), the IIS2ICLX (STEVAL DIL24 adapter in a socket, since the bare LGA-16 isn't practical to hand-solder), the 13 V → 5 V buck with input/output filtering, and the cable connector to the CoreS3 SE. Include the standard I2C expansion pad group. Mount the IIS2ICLX within 5–10 cm of the pan axis and keep the board stiff. Design files go in `hardware/`.
+6. **Sensor-head PCB:** one carrier PCB that replaces the hand wiring on the platform board. Rev A is designed in `hardware/pcb/` (with an LG580P variant in `hardware/pcb-lg580p/`) and passes ERC and DRC, but it hasn't been ordered or built; prove the prototype first. It holds the UM982 board, the BNO085 module, the IIS2ICLX (STEVAL DIL24 adapter in a socket, since the bare LGA-16 isn't practical to hand-solder), the 13 V → 5 V buck with input/output filtering, the cable connector to the CoreS3 SE, and the standard I2C expansion pad group. Mount the IIS2ICLX within 5–10 cm of the pan axis and keep the board stiff.
