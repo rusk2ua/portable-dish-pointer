@@ -72,6 +72,6 @@ Checked:
 
 Not checked:
 - Nothing has been built, and no LG580P has been on the bench.
-- **The firmware doesn't speak LG580P yet.** The UM982 and LG580P use different configuration commands and heading messages, and the LG580P defaults to 460800 baud and 10 Hz. Getting 20 Hz heading out of UART2 needs a config step and a parser that haven't been written.
+- **The LG580P firmware driver has never run against a real receiver.** It is tested only on the host. The driver sets the 20 Hz heading output (the LG580P defaults to 460800 baud and 10 Hz); confirm on the bench that it really reaches 20 Hz without a save and restart. See [firmware/README.md](../../firmware/README.md).
 - Heading performance of the LG580P on this project's short baseline. Compare Quectel's specs with the UM982's before buying.
 - Everything under "Not checked" in the UM982 prototype README applies here too.

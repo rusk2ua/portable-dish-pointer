@@ -70,5 +70,5 @@ Not yet checked:
 - **Stack height** (8.5 mm socket + header plastic ≈ 11 mm) is from typical part dimensions. Check the actual sockets and headers you buy against 11 mm standoffs.
 - **SMA position** (flush with the board edge) assumes ~7.5 mm of overhang past the SparkFun outline, from its drawing.
 - The USB-C marker position is approximate (about +29.2 mm from J5 pin 1, per SPEC.md).
-- No firmware yet parses the LG580P heading output (NMEA HDT or PQTMTAR), and its heading performance on this baseline is untested.
+- The LG580P firmware driver is tested only on the host, never against a real receiver (see [firmware/README.md](../../firmware/README.md)), and the receiver's heading performance on this baseline is untested.
 - The bench power test and CoreS3 SE 5 V check from the UM982 README apply here too and haven't been done.
