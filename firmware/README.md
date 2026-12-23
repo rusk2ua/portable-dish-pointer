@@ -25,7 +25,7 @@ Each receiver has its own build environment. Same wiring for both: GNSS TX → G
 
 Settings live in `platformio.ini` under `[esp32_common]`:
 
-- `GNSS_BASELINE_M`: the measured antenna separation in metres. Leave it at 0 until you've measured it; both receivers then work it out themselves.
+- `GNSS_BASELINE_M`: the measured antenna separation in meters. Leave it at 0 until you've measured it; both receivers then work it out themselves.
 - `GNSS_RATE_HZ`: heading rate, 20 by default (the most either receiver does).
 - `GNSS_SAVE_CONFIG`: 1 also saves the setup in the receiver's flash. Try it if the LG580P stays at 10 Hz after setup, since Quectel says a save and restart may be needed for settings to take effect.
 - `GNSS_ECHO`: 1 copies every sentence (and every command sent, marked `>>`) to the USB serial monitor.
